@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.051 APK
+name: Build WVD Pocket 0.052 APK
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - 'wvd-pocket-source-0.049.tar.gz'
       - 'patches/0.050/**'
       - 'patches/0.051/**'
+      - 'patches/0.052/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -15,7 +16,7 @@ permissions:
 jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Checkout source and migration patches
         uses: actions/checkout@v4
@@ -41,7 +42,7 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Unpack base and apply 0.050/0.051 patches
+      - name: Unpack base and apply 0.050/0.051/0.052 patches
         run: |
           mkdir -p _build_source
           tar -xzf wvd-pocket-source-0.049.tar.gz -C _build_source
@@ -49,15 +50,46 @@ jobs:
           cp patches/0.050/LocalLearningDbHelper.java "$APP/LocalLearningDbHelper.java"
           cp patches/0.050/CombatRuleStore.java "$APP/CombatRuleStore.java"
           cp patches/0.051/ChineseOcrActivity.java "$APP/ChineseOcrActivity.java"
-          sed -i "s/versionCode 50/versionCode 52/; s/versionName '0.049'/versionName '0.051'/" _build_source/android-app/app/build.gradle
+          cp patches/0.052/ScreenCaptureService.java "$APP/ScreenCaptureService.java"
+          sed -i "s/versionCode 50/versionCode 53/; s/versionName '0.049'/versionName '0.052'/" _build_source/android-app/app/build.gradle
           printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
-          sed -i 's/0.049/0.051/g' _build_source/android-app/app/src/main/java/com/wvdpocket/MainActivity.java
-          sed -i '/addButton(root, "开启界面识别权限设置"/a\        addButton(root, "选择游戏截图并进行中文 OCR", v -> startActivity(new Intent(this, ChineseOcrActivity.class)));' _build_source/android-app/app/src/main/java/com/wvdpocket/MainActivity.java
-          sed -i 's/0.049/0.051/g' _build_source/android-app/app/src/main/java/com/wvdpocket/FloatingPanelService.java
-          sed -i 's#<activity android:name=".MainActivity"#<activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"#' _build_source/android-app/app/src/main/AndroidManifest.xml
-          sed -i "s/versionName '0.049'/versionName '0.051'/" _build_source/tools/validate-project.sh
-          echo 'test -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"' >> _build_source/tools/validate-project.sh
-          echo "grep -q 'text-recognition-chinese:16.0.1' _build_source/android-app/app/build.gradle" >> _build_source/tools/validate-project.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          app = Path("_build_source/android-app/app/src/main")
+          main = app / "java/com/wvdpocket/MainActivity.java"
+          s = main.read_text()
+          s = s.replace("import android.provider.Settings;", "import android.provider.Settings;\nimport android.media.projection.MediaProjectionManager;")
+          s = s.replace("public class MainActivity extends Activity {", "public class MainActivity extends Activity {\n    private static final int REQUEST_CAPTURE = 5201;")
+          needle = '        addButton(root, "选择游戏截图并进行中文 OCR", v -> startActivity(new Intent(this, ChineseOcrActivity.class)));'
+          addition = needle + '\n        addButton(root, "启动实时游戏画面识别（需系统授权）", v -> { MediaProjectionManager m = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE); startActivityForResult(m.createScreenCaptureIntent(), REQUEST_CAPTURE); });\n        addButton(root, "停止实时画面识别", v -> stopService(new Intent(this, ScreenCaptureService.class)));'
+          s = s.replace(needle, addition)
+          handler = '''    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == REQUEST_CAPTURE && resultCode == RESULT_OK && data != null) {
+                      Intent service = new Intent(this, ScreenCaptureService.class);
+                      service.putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode);
+                      service.putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data);
+                      if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(service); else startService(service);
+                  }
+              }
+          '''
+          s = s.replace("    @Override protected void onResume()", handler + "    @Override protected void onResume()")
+          s = s.replace("0.051", "0.052")
+          main.write_text(s)
+          floating = app / "java/com/wvdpocket/FloatingPanelService.java"
+          floating.write_text(floating.read_text().replace("0.051", "0.052"))
+          manifest = app / "AndroidManifest.xml"
+          m = manifest.read_text()
+          m = m.replace('<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
+                        '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />')
+          m = m.replace('<service android:name=".FloatingPanelService"',
+                        '<service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n        <service android:name=".FloatingPanelService"')
+          manifest.write_text(m)
+          validator = Path("_build_source/tools/validate-project.sh")
+          v = validator.read_text().replace("versionName '0.049'", "versionName '0.052'")
+          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\n'
+          validator.write_text(v)
+          PY
       - name: Validate project
         run: bash _build_source/tools/validate-project.sh
       - name: Run safety and combat policy unit tests
@@ -70,17 +102,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='52' versionName='0.051'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='53' versionName='0.052'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.051.apk
-          sha256sum artifacts/WVDPocket-debug-0.051.apk | tee artifacts/WVDPocket-debug-0.051.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.052.apk
+          sha256sum artifacts/WVDPocket-debug-0.052.apk | tee artifacts/WVDPocket-debug-0.052.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.051
-          path: artifacts/WVDPocket-debug-0.051.apk*
+          name: WVDPocket-debug-0.052
+          path: artifacts/WVDPocket-debug-0.052.apk*
           retention-days: 30
