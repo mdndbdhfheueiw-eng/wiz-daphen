@@ -23,7 +23,7 @@ public final class WikiCatalogSync {
     };
     private WikiCatalogSync(){}
     public static int syncPage(Context context,Source source)throws IOException{
-        Document doc=Jsoup.connect(source.url).userAgent("WVDPocket/0.054 (wiki catalog importer)").timeout(25000).get();
+        Document doc=Jsoup.connect(source.url).userAgent("WVDPocket/0.054 (wiki catalog importer)").timeout(25000).maxBodySize(0).get();
         WikiCatalogStore store=new WikiCatalogStore(context);String sourceId=source.category+"|"+source.url;int imported=0;
         try{
             store.saveSource(sourceId,source.title,source.url,"HuijiWiki community data; not official game data; requires verification before automation");
