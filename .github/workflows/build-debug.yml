@@ -50,7 +50,7 @@ jobs:
           cp patches/0.050/CombatRuleStore.java "$APP/CombatRuleStore.java"
           cp patches/0.051/ChineseOcrActivity.java "$APP/ChineseOcrActivity.java"
           sed -i "s/versionCode 50/versionCode 52/; s/versionName '0.049'/versionName '0.051'/" _build_source/android-app/app/build.gradle
-          sed -i "s#dependencies { testImplementation 'junit:junit:4.13.2' }#dependencies { testImplementation 'junit:junit:4.13.2'; implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }#" _build_source/android-app/app/build.gradle
+          printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
           sed -i 's/0.049/0.051/g' _build_source/android-app/app/src/main/java/com/wvdpocket/MainActivity.java
           sed -i '/addButton(root, "开启界面识别权限设置"/a\        addButton(root, "选择游戏截图并进行中文 OCR", v -> startActivity(new Intent(this, ChineseOcrActivity.class)));' _build_source/android-app/app/src/main/java/com/wvdpocket/MainActivity.java
           sed -i 's/0.049/0.051/g' _build_source/android-app/app/src/main/java/com/wvdpocket/FloatingPanelService.java
