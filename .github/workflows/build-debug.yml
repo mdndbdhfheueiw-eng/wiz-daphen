@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.056 APK
+name: Build WVD Pocket 0.057 APK
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
       - 'patches/0.054/**'
       - 'patches/0.055/**'
       - 'patches/0.056/**'
+      - 'patches/0.057/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -46,7 +47,7 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Unpack base and apply 0.050-0.056 patches
+      - name: Unpack base and apply 0.050-0.057 patches
         run: |
           mkdir -p _build_source
           tar -xzf wvd-pocket-source-0.049.tar.gz -C _build_source
@@ -64,12 +65,17 @@ jobs:
           cp patches/0.055/EquipmentFilterEngine.java "$APP/EquipmentFilterEngine.java"
           cp patches/0.056/RecoveryPolicyEngine.java "$APP/RecoveryPolicyEngine.java"
           cp patches/0.056/FfxFallbackEngine.java "$APP/FfxFallbackEngine.java"
+          cp patches/0.057/RelicBrewFarmEngine.java "$APP/RelicBrewFarmEngine.java"
+          cp patches/0.057/RelicBrewUsePolicy.java "$APP/RelicBrewUsePolicy.java"
+          cp patches/0.057/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
+          cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
+          cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
           cp patches/0.056/RecoveryPolicyEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
           cp patches/0.056/FfxFallbackEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/FfxFallbackEngineTest.java
           mkdir -p _build_source/android-app/app/src/test/java/com/wvdpocket
           cp patches/0.055/FarmPlanEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/FarmPlanEngineTest.java
           cp patches/0.055/EquipmentFilterEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentFilterEngineTest.java
-          sed -i "s/versionCode 50/versionCode 57/; s/versionName '0.049'/versionName '0.056'/" _build_source/android-app/app/build.gradle
+          sed -i "s/versionCode 50/versionCode 58/; s/versionName '0.049'/versionName '0.057'/" _build_source/android-app/app/build.gradle
           printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
           printf "dependencies { implementation 'org.jsoup:jsoup:1.18.3' }\n" >> _build_source/android-app/app/build.gradle
           python3 - <<'PY'
@@ -97,10 +103,10 @@ jobs:
               }
           '''
           s = s.replace("    @Override protected void onResume()", handler + "    @Override protected void onResume()")
-          s = s.replace("0.049", "0.056")
+          s = s.replace("0.049", "0.057")
           main.write_text(s)
           floating = app / "java/com/wvdpocket/FloatingPanelService.java"
-          floating.write_text(floating.read_text().replace("0.049", "0.056"))
+          floating.write_text(floating.read_text().replace("0.049", "0.057"))
           manifest = app / "AndroidManifest.xml"
           m = manifest.read_text()
           m = m.replace('<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
@@ -111,7 +117,7 @@ jobs:
                         '<activity android:name=".WikiCatalogActivity" android:exported="false" />\n        <activity android:name=".CombatRuleEditorActivity" android:exported="false" />\n        <activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"')
           manifest.write_text(m)
           validator = Path("_build_source/tools/validate-project.sh")
-          v = validator.read_text().replace("versionName '0.049'", "versionName '0.056'")
+          v = validator.read_text().replace("versionName '0.049'", "versionName '0.057'")
           v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
@@ -123,6 +129,12 @@ jobs:
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/FfxFallbackEngine.java
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/FfxFallbackEngineTest.java
+      - name: Validate relic-brew policy modules
+        run: |
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/RelicBrewFarmEngine.java
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/RelicBrewUsePolicy.java
+          test -f _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
+          test -f _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
       - name: Run safety and combat policy unit tests
         working-directory: _build_source/android-app
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
@@ -133,17 +145,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='57' versionName='0.056'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='58' versionName='0.057'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.056.apk
-          sha256sum artifacts/WVDPocket-debug-0.056.apk | tee artifacts/WVDPocket-debug-0.056.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.057.apk
+          sha256sum artifacts/WVDPocket-debug-0.057.apk | tee artifacts/WVDPocket-debug-0.057.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.056
-          path: artifacts/WVDPocket-debug-0.056.apk*
+          name: WVDPocket-debug-0.057
+          path: artifacts/WVDPocket-debug-0.057.apk*
           retention-days: 30
