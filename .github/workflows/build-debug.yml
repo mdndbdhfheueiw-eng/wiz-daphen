@@ -1,9 +1,9 @@
-name: Build WVD Pocket 0.045 APK
+name: Build WVD Pocket 0.046 APK
 
 on:
   push:
     paths:
-      - 'wvd-pocket-source-0.045.tar.gz'
+      - 'wvd-pocket-source-0.046.tar.gz'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -42,7 +42,7 @@ jobs:
       - name: Unpack source archive
         run: |
           mkdir -p _build_source
-          tar -xzf wvd-pocket-source-0.045.tar.gz -C _build_source
+          tar -xzf wvd-pocket-source-0.046.tar.gz -C _build_source
       - name: Validate project
         run: bash _build_source/tools/validate-project.sh
       - name: Assemble Android APK
@@ -52,17 +52,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='46' versionName='0.045'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='47' versionName='0.046'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.045.apk
-          sha256sum artifacts/WVDPocket-debug-0.045.apk | tee artifacts/WVDPocket-debug-0.045.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.046.apk
+          sha256sum artifacts/WVDPocket-debug-0.046.apk | tee artifacts/WVDPocket-debug-0.046.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.045
-          path: artifacts/WVDPocket-debug-0.045.apk*
+          name: WVDPocket-debug-0.046
+          path: artifacts/WVDPocket-debug-0.046.apk*
           retention-days: 30
