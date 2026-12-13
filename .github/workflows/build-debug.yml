@@ -84,14 +84,14 @@ jobs:
                         '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />')
           m = m.replace('<service android:name=".FloatingPanelService"',
                         '<service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n        <service android:name=".FloatingPanelService"')
-          m = m.replace('<activity android:name=".ChineseOcrActivity"', '<activity android:name=".CombatRuleEditorActivity" android:exported="false" />\\n        <activity android:name=".ChineseOcrActivity"')
+          m = m.replace('<activity android:name=".ChineseOcrActivity"', '<activity android:name=".CombatRuleEditorActivity" android:exported="false" />\n        <activity android:name=".ChineseOcrActivity"')
           manifest.write_text(m)
           needle = '        addButton(root, "选择游戏截图并进行中文 OCR", v -> startActivity(new Intent(this, ChineseOcrActivity.class)));'
-          main.write_text(main.read_text().replace(needle, needle + '\\n        addButton(root, "战斗规则配置", v -> startActivity(new Intent(this, CombatRuleEditorActivity.class)));'))
+          main.write_text(main.read_text().replace(needle, needle + '\n        addButton(root, "战斗规则配置", v -> startActivity(new Intent(this, CombatRuleEditorActivity.class)));'))
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionName '0.049'", "versionName '0.053'")
           v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\n'
-          v += '\\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\\n'
+          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\n'
           validator.write_text(v)
           PY
       - name: Validate project
