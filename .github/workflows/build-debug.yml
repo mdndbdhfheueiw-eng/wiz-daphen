@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.059 APK
+name: Build WVD Pocket 0.060 APK
 
 on:
   push:
@@ -14,6 +14,7 @@ on:
       - 'patches/0.057/**'
       - 'patches/0.058/**'
       - 'patches/0.059/**'
+      - 'patches/0.060/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -49,7 +50,7 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Unpack base and apply 0.050-0.059 patches
+      - name: Unpack base and apply 0.050-0.060 patches
         run: |
           mkdir -p _build_source
           tar -xzf wvd-pocket-source-0.049.tar.gz -C _build_source
@@ -74,6 +75,9 @@ jobs:
           cp patches/0.058/GameStateParserTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/GameStateParserTest.java
           cp patches/0.059/OfflineLearningEngine.java "$APP/OfflineLearningEngine.java"
           cp patches/0.059/OfflineLearningEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/OfflineLearningEngineTest.java
+          cp patches/0.060/LocalLearningDbHelper.java "$APP/LocalLearningDbHelper.java"
+          cp patches/0.060/OfflineLearningStore.java "$APP/OfflineLearningStore.java"
+          cp patches/0.060/OfflineLearningActivity.java "$APP/OfflineLearningActivity.java"
           cp patches/0.057/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
@@ -82,7 +86,7 @@ jobs:
           mkdir -p _build_source/android-app/app/src/test/java/com/wvdpocket
           cp patches/0.055/FarmPlanEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/FarmPlanEngineTest.java
           cp patches/0.055/EquipmentFilterEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentFilterEngineTest.java
-          sed -i "s/versionCode 50/versionCode 60/; s/versionName '0.049'/versionName '0.059'/" _build_source/android-app/app/build.gradle
+          sed -i "s/versionCode 50/versionCode 61/; s/versionName '0.049'/versionName '0.060'/" _build_source/android-app/app/build.gradle
           printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
           printf "dependencies { implementation 'org.jsoup:jsoup:1.18.3' }\n" >> _build_source/android-app/app/build.gradle
           python3 - <<'PY'
@@ -110,10 +114,10 @@ jobs:
               }
           '''
           s = s.replace("    @Override protected void onResume()", handler + "    @Override protected void onResume()")
-          s = s.replace("0.049", "0.059")
+          s = s.replace("0.049", "0.060")
           main.write_text(s)
           floating = app / "java/com/wvdpocket/FloatingPanelService.java"
-          floating.write_text(floating.read_text().replace("0.049", "0.059"))
+          floating.write_text(floating.read_text().replace("0.049", "0.060"))
           manifest = app / "AndroidManifest.xml"
           m = manifest.read_text()
           m = m.replace('<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
@@ -124,7 +128,7 @@ jobs:
                         '<activity android:name=".WikiCatalogActivity" android:exported="false" />\n        <activity android:name=".CombatRuleEditorActivity" android:exported="false" />\n        <activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"')
           manifest.write_text(m)
           validator = Path("_build_source/tools/validate-project.sh")
-          v = validator.read_text().replace("versionName '0.049'", "versionName '0.059'")
+          v = validator.read_text().replace("versionName '0.049'", "versionName '0.060'")
           v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
@@ -160,17 +164,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='60' versionName='0.059'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='61' versionName='0.060'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.059.apk
-          sha256sum artifacts/WVDPocket-debug-0.059.apk | tee artifacts/WVDPocket-debug-0.059.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.060.apk
+          sha256sum artifacts/WVDPocket-debug-0.060.apk | tee artifacts/WVDPocket-debug-0.060.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.059
-          path: artifacts/WVDPocket-debug-0.059.apk*
+          name: WVDPocket-debug-0.060
+          path: artifacts/WVDPocket-debug-0.060.apk*
           retention-days: 30
