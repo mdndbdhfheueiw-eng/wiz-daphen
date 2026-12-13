@@ -56,7 +56,7 @@ jobs:
           sed -i 's/0.049/0.051/g' _build_source/android-app/app/src/main/java/com/wvdpocket/FloatingPanelService.java
           sed -i 's#<activity android:name=".MainActivity"#<activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"#' _build_source/android-app/app/src/main/AndroidManifest.xml
           sed -i "s/versionName '0.049'/versionName '0.051'/" _build_source/tools/validate-project.sh
-          echo 'test -f "$APP/ChineseOcrActivity.java"' >> _build_source/tools/validate-project.sh
+          echo 'test -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"' >> _build_source/tools/validate-project.sh
           echo "grep -q 'text-recognition-chinese:16.0.1' _build_source/android-app/app/build.gradle" >> _build_source/tools/validate-project.sh
       - name: Validate project
         run: bash _build_source/tools/validate-project.sh
