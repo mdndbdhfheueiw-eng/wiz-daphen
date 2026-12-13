@@ -1,0 +1,11 @@
+# Upload gate — WVD Pocket 0.034
+
+Required repository path: `wvd-pocket-source-0.034.tar.gz` (repository root).
+
+Expected archive SHA-256:
+
+`85fcb36532d8723db330d126fb07d84a43e2fbb6dfb750613aa782021ae1f77a`
+
+The archive is a build input, not an APK. Upload it without extracting it. The push path filter in `.github/workflows/build-debug.yml` will then trigger the build. The workflow checks for package `com.wvdpocket`, versionCode `44`, versionName `0.034`, APK signature verification and zip alignment, then uploads the APK artifact.
+
+If the checksum does not match, do not build from that file. No APK should be described as available until the Actions run is successful and the artifact is retrieved.
