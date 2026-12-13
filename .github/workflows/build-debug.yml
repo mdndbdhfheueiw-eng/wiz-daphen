@@ -107,9 +107,7 @@ jobs:
           manifest.write_text(m)
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionName '0.049'", "versionName '0.055'")
-          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
+          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
       - name: Validate project
