@@ -1,10 +1,11 @@
-name: Build WVD Pocket 0.050 APK
+name: Build WVD Pocket 0.051 APK
 
 on:
   push:
     paths:
       - 'wvd-pocket-source-0.049.tar.gz'
       - 'patches/0.050/**'
+      - 'patches/0.051/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -14,7 +15,7 @@ permissions:
 jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - name: Checkout source and migration patches
         uses: actions/checkout@v4
@@ -40,17 +41,23 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Unpack 0.049 base and apply 0.050 SQLite patches
+      - name: Unpack base and apply 0.050/0.051 patches
         run: |
           mkdir -p _build_source
           tar -xzf wvd-pocket-source-0.049.tar.gz -C _build_source
           APP=_build_source/android-app/app/src/main/java/com/wvdpocket
           cp patches/0.050/LocalLearningDbHelper.java "$APP/LocalLearningDbHelper.java"
           cp patches/0.050/CombatRuleStore.java "$APP/CombatRuleStore.java"
-          sed -i "s/versionCode 50/versionCode 51/; s/versionName '0.049'/versionName '0.050'/" _build_source/android-app/app/build.gradle
-          sed -i 's/0.049/0.050/g' _build_source/android-app/app/src/main/java/com/wvdpocket/MainActivity.java
-          sed -i 's/0.049/0.050/g' _build_source/android-app/app/src/main/java/com/wvdpocket/FloatingPanelService.java
-          sed -i "s/versionName '0.049'/versionName '0.050'/" _build_source/tools/validate-project.sh
+          cp patches/0.051/ChineseOcrActivity.java "$APP/ChineseOcrActivity.java"
+          sed -i "s/versionCode 50/versionCode 52/; s/versionName '0.049'/versionName '0.051'/" _build_source/android-app/app/build.gradle
+          sed -i "s#dependencies { testImplementation 'junit:junit:4.13.2' }#dependencies { testImplementation 'junit:junit:4.13.2'; implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }#" _build_source/android-app/app/build.gradle
+          sed -i 's/0.049/0.051/g' _build_source/android-app/app/src/main/java/com/wvdpocket/MainActivity.java
+          sed -i '/addButton(root, "开启界面识别权限设置"/a\        addButton(root, "选择游戏截图并进行中文 OCR", v -> startActivity(new Intent(this, ChineseOcrActivity.class)));' _build_source/android-app/app/src/main/java/com/wvdpocket/MainActivity.java
+          sed -i 's/0.049/0.051/g' _build_source/android-app/app/src/main/java/com/wvdpocket/FloatingPanelService.java
+          sed -i 's#<activity android:name=".MainActivity"#<activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"#' _build_source/android-app/app/src/main/AndroidManifest.xml
+          sed -i "s/versionName '0.049'/versionName '0.051'/" _build_source/tools/validate-project.sh
+          echo 'test -f "$APP/ChineseOcrActivity.java"' >> _build_source/tools/validate-project.sh
+          echo "grep -q 'text-recognition-chinese:16.0.1' _build_source/android-app/app/build.gradle" >> _build_source/tools/validate-project.sh
       - name: Validate project
         run: bash _build_source/tools/validate-project.sh
       - name: Run safety and combat policy unit tests
@@ -63,17 +70,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='51' versionName='0.050'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='52' versionName='0.051'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.050.apk
-          sha256sum artifacts/WVDPocket-debug-0.050.apk | tee artifacts/WVDPocket-debug-0.050.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.051.apk
+          sha256sum artifacts/WVDPocket-debug-0.051.apk | tee artifacts/WVDPocket-debug-0.051.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.050
-          path: artifacts/WVDPocket-debug-0.050.apk*
+          name: WVDPocket-debug-0.051
+          path: artifacts/WVDPocket-debug-0.051.apk*
           retention-days: 30
