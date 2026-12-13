@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.055 APK
+name: Build WVD Pocket 0.056 APK
 
 on:
   push:
@@ -10,6 +10,7 @@ on:
       - 'patches/0.053/**'
       - 'patches/0.054/**'
       - 'patches/0.055/**'
+      - 'patches/0.056/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -61,10 +62,14 @@ jobs:
           cp patches/0.054/WikiCatalogActivity.java "$APP/WikiCatalogActivity.java"
           cp patches/0.055/FarmPlanEngine.java "$APP/FarmPlanEngine.java"
           cp patches/0.055/EquipmentFilterEngine.java "$APP/EquipmentFilterEngine.java"
+          cp patches/0.056/RecoveryPolicyEngine.java "$APP/RecoveryPolicyEngine.java"
+          cp patches/0.056/FfxFallbackEngine.java "$APP/FfxFallbackEngine.java"
+          cp patches/0.056/RecoveryPolicyEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
+          cp patches/0.056/FfxFallbackEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/FfxFallbackEngineTest.java
           mkdir -p _build_source/android-app/app/src/test/java/com/wvdpocket
           cp patches/0.055/FarmPlanEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/FarmPlanEngineTest.java
           cp patches/0.055/EquipmentFilterEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentFilterEngineTest.java
-          sed -i "s/versionCode 50/versionCode 56/; s/versionName '0.049'/versionName '0.055'/" _build_source/android-app/app/build.gradle
+          sed -i "s/versionCode 50/versionCode 57/; s/versionName '0.049'/versionName '0.056'/" _build_source/android-app/app/build.gradle
           printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
           printf "dependencies { implementation 'org.jsoup:jsoup:1.18.3' }\n" >> _build_source/android-app/app/build.gradle
           python3 - <<'PY'
@@ -92,10 +97,10 @@ jobs:
               }
           '''
           s = s.replace("    @Override protected void onResume()", handler + "    @Override protected void onResume()")
-          s = s.replace("0.049", "0.055")
+          s = s.replace("0.049", "0.056")
           main.write_text(s)
           floating = app / "java/com/wvdpocket/FloatingPanelService.java"
-          floating.write_text(floating.read_text().replace("0.049", "0.055"))
+          floating.write_text(floating.read_text().replace("0.049", "0.056"))
           manifest = app / "AndroidManifest.xml"
           m = manifest.read_text()
           m = m.replace('<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
@@ -112,6 +117,12 @@ jobs:
           PY
       - name: Validate project
         run: bash _build_source/tools/validate-project.sh
+      - name: Validate recovery and fallback policy modules
+        run: |
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/RecoveryPolicyEngine.java
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/FfxFallbackEngine.java
+          test -f _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
+          test -f _build_source/android-app/app/src/test/java/com/wvdpocket/FfxFallbackEngineTest.java
       - name: Run safety and combat policy unit tests
         working-directory: _build_source/android-app
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
@@ -122,14 +133,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='56' versionName='0.055'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='57' versionName='0.056'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.055.apk
-          sha256sum artifacts/WVDPocket-debug-0.055.apk | tee artifacts/WVDPocket-debug-0.055.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.056.apk
+          sha256sum artifacts/WVDPocket-debug-0.056.apk | tee artifacts/WVDPocket-debug-0.055.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
