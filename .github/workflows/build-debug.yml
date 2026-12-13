@@ -26,10 +26,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Accept Android SDK licenses and install SDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
       - name: Unpack source archive
         run: |
           mkdir -p _build_source
