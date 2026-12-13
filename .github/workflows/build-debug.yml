@@ -115,6 +115,8 @@ jobs:
           '''
           s = s.replace("    @Override protected void onResume()", handler + "    @Override protected void onResume()")
           s = s.replace("0.049", "0.060")
+          needle_wiki = '        addButton(root, "Wiki 图鉴 / 装备词条数据库", v -> startActivity(new Intent(this, WikiCatalogActivity.class)));'
+          s = s.replace(needle_wiki, needle_wiki + '\n        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));')
           main.write_text(s)
           floating = app / "java/com/wvdpocket/FloatingPanelService.java"
           floating.write_text(floating.read_text().replace("0.049", "0.060"))
@@ -125,7 +127,7 @@ jobs:
           m = m.replace('<service android:name=".FloatingPanelService"',
                         '<service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n        <service android:name=".FloatingPanelService"')
           m = m.replace('<activity android:name=".MainActivity"',
-                        '<activity android:name=".WikiCatalogActivity" android:exported="false" />\n        <activity android:name=".CombatRuleEditorActivity" android:exported="false" />\n        <activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"')
+                        '<activity android:name=".OfflineLearningActivity" android:exported="false" />\n        <activity android:name=".WikiCatalogActivity" android:exported="false" />\n        <activity android:name=".CombatRuleEditorActivity" android:exported="false" />\n        <activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"')
           manifest.write_text(m)
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionName '0.049'", "versionName '0.060'")
@@ -154,6 +156,10 @@ jobs:
         run: |
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/OfflineLearningEngine.java
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/OfflineLearningEngineTest.java
+      - name: Validate offline learning review UI
+        run: |
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/OfflineLearningStore.java
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/OfflineLearningActivity.java
       - name: Run safety and combat policy unit tests
         working-directory: _build_source/android-app
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
