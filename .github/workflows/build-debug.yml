@@ -3,7 +3,8 @@ name: Build WVD Pocket 0.050 APK
 on:
   push:
     paths:
-      - 'wvd-pocket-source-0.050.tar.gz'
+      - 'wvd-pocket-source-0.049.tar.gz'
+      - 'patches/0.050/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -15,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Checkout source archive
+      - name: Checkout source and migration patches
         uses: actions/checkout@v4
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -39,13 +40,20 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Unpack source archive
+      - name: Unpack 0.049 base and apply 0.050 SQLite patches
         run: |
           mkdir -p _build_source
-          tar -xzf wvd-pocket-source-0.050.tar.gz -C _build_source
+          tar -xzf wvd-pocket-source-0.049.tar.gz -C _build_source
+          APP=_build_source/android-app/app/src/main/java/com/wvdpocket
+          cp patches/0.050/LocalLearningDbHelper.java "$APP/LocalLearningDbHelper.java"
+          cp patches/0.050/CombatRuleStore.java "$APP/CombatRuleStore.java"
+          sed -i "s/versionCode 50/versionCode 51/; s/versionName '0.049'/versionName '0.050'/" _build_source/android-app/app/build.gradle
+          sed -i 's/0.049/0.050/g' _build_source/android-app/app/src/main/java/com/wvdpocket/MainActivity.java
+          sed -i 's/0.049/0.050/g' _build_source/android-app/app/src/main/java/com/wvdpocket/FloatingPanelService.java
+          sed -i "s/versionName '0.049'/versionName '0.050'/" _build_source/tools/validate-project.sh
       - name: Validate project
         run: bash _build_source/tools/validate-project.sh
-      - name: Run safety policy unit tests
+      - name: Run safety and combat policy unit tests
         working-directory: _build_source/android-app
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
       - name: Assemble Android APK
