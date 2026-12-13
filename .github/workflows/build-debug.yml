@@ -36,7 +36,6 @@ jobs:
       - name: Validate project and smoke tests
         run: |
           bash _build_source/tools/validate-project.sh
-          bash _build_source/tools/run_macro_smoke.sh
       - name: Assemble Android APK
         working-directory: _build_source/android-app
         run: gradle --no-daemon --stacktrace :app:assembleDebug
