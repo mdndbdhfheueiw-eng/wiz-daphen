@@ -6,6 +6,7 @@ on:
       - 'wvd-pocket-source-0.049.tar.gz'
       - 'patches/0.050/**'
       - 'patches/0.051/**'
+      - 'patches/0.052/**'
       - 'patches/0.053/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
