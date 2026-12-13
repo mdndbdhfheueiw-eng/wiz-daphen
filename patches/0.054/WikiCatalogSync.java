@@ -49,8 +49,7 @@ public final class WikiCatalogSync {
     private static List<String> cells(Element row){List<String> out=new ArrayList<>();for(Element cell:row.select("th,td"))out.add(cell.text().trim());return out;}
     private static boolean isHeader(String category,List<String> c){
         if(category.equals("equipment"))return c.contains("id")&&c.contains("n")&&c.contains("njp")&&c.contains("cate");
-        if(category.equals("equipment_enhanced"))return c.contains("n")&&c.contains("lv")&&c.contains("atk");
-        if(category.equals("equipment_skill"))return c.contains("n")&&c.contains("t")&&c.contains("d");
+        if(category.equals("equipment_enhanced")||category.equals("equipment_skill"))return c.contains("n")&&c.size()>=2;
         if(category.equals("item"))return c.contains("id")&&c.contains("name")&&c.contains("cate");
         return false;
     }
