@@ -17,6 +17,7 @@ public final class TaskExecutionCoordinator {
         private State state = State.PENDING;
         private int attempts;
         private String note = "等待检查";
+        private boolean pausedByQueue;
         Task(String id, AutoTaskEngine.Input gate) { this.id=id; this.gate=gate; }
         public State getState(){ return state; }
         public int getAttempts(){ return attempts; }
@@ -77,10 +78,15 @@ public final class TaskExecutionCoordinator {
     public synchronized void pauseAll(String reason) {
         paused=true;
         for(Task t:tasks) if(t.state==State.PENDING || t.state==State.READY || t.state==State.RETRY_WAIT) {
-            t.state=State.PAUSED; t.note=reason==null?"用户/安全条件要求暂停":reason;
+            t.state=State.PAUSED; t.pausedByQueue=true; t.note=reason==null?"用户/安全条件要求暂停":reason;
         }
     }
-    public synchronized void resumeQueue(){ paused=false; }
+    public synchronized void resumeQueue(){
+        paused=false;
+        for(Task t:tasks) if(t.state==State.PAUSED && t.pausedByQueue) {
+            t.state=State.PENDING; t.pausedByQueue=false; t.note="已恢复，等待重新检查安全条件";
+        }
+    }
     public synchronized boolean isPaused(){ return paused; }
     public synchronized List<Task> snapshot(){ return Collections.unmodifiableList(new ArrayList<>(tasks)); }
     private Task find(String id){ for(Task t:tasks) if(t.id.equals(id)) return t; return null; }
