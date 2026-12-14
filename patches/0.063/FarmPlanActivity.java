@@ -1,0 +1,24 @@
+package com.wvdpocket;
+import android.app.Activity;import android.os.Bundle;import android.content.ContentValues;import android.database.Cursor;import android.database.sqlite.SQLiteDatabase;import android.widget.*;import android.view.View;import java.util.*;
+/** Item target editor and deterministic source planner. It does not operate the game or claim automatic farming. */
+public final class FarmPlanActivity extends Activity{
+ private LocalLearningDbHelper helper;private EditText itemId,target,current,slots,sourceId;private CheckBox inventoryKnown,unlocked,available,verified,storyChoice,purchaseAuthorized;private Spinner sourceType;private TextView result;
+ private final String[] types={"UNKNOWN","MONSTER_DROP","CHEST","GATHERING","QUEST","PURCHASE","EXCHANGE","CRAFT"};
+ @Override protected void onCreate(Bundle state){super.onCreate(state);helper=new LocalLearningDbHelper(this);ScrollView scroll=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,24,24,24);scroll.addView(root);
+  TextView title=new TextView(this);title.setText("指定道具目标与来源规划");title.setTextSize(22);root.addView(title);
+  TextView note=new TextView(this);note.setText("此页面只保存目标并评估已核验来源，不会自动进入地图、战斗、购买或领取任务。库存数字需要人工确认；未知来源不会被采用。");root.addView(note);
+  itemId=field(root,"游戏道具稳定 ID（item_id）","item_id");target=field(root,"目标最终持有总量","例如 50");current=field(root,"当前持有数量（人工确认）","例如 12");slots=field(root,"背包空位","例如 8");inventoryKnown=check(root,"库存数量已核对（默认不勾选）",false);
+  sourceId=field(root,"来源 ID（无已核验来源可留空）","source_id");sourceType=new Spinner(this);sourceType.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,types));root.addView(sourceType);
+  unlocked=check(root,"来源章节/地图已解锁",false);available=check(root,"来源当前可用",false);verified=check(root,"来源有可追溯核验证据",false);storyChoice=check(root,"涉及剧情/奖励分支（必须排除）",false);purchaseAuthorized=check(root,"用户明确授权购买（默认不勾选）",false);
+  Button save=new Button(this);save.setText("保存目标到本地 SQLite");save.setOnClickListener(v->save());root.addView(save);
+  Button evaluate=new Button(this);evaluate.setText("评估缺口与来源（只规划）");evaluate.setOnClickListener(v->evaluate());root.addView(evaluate);
+  result=new TextView(this);result.setText("尚未评估");root.addView(result);setContentView(scroll);
+ }
+ private EditText field(LinearLayout root,String label,String hint){TextView t=new TextView(this);t.setText(label);root.addView(t);EditText e=new EditText(this);e.setSingleLine(true);e.setHint(hint);root.addView(e);return e;}
+ private CheckBox check(LinearLayout root,String text,boolean checked){CheckBox c=new CheckBox(this);c.setText(text);c.setChecked(checked);root.addView(c);return c;}
+ private int number(EditText e){try{return Integer.parseInt(e.getText().toString().trim());}catch(Exception x){return -1;}}
+ private FarmPlanEngine.Target readTarget(){String id=itemId.getText().toString().trim();int t=number(target),c=number(current),f=number(slots);List<FarmPlanEngine.Source> sources=new ArrayList<>();String sid=sourceId.getText().toString().trim();if(!sid.isEmpty()){FarmPlanEngine.SourceType type;try{type=FarmPlanEngine.SourceType.valueOf(String.valueOf(sourceType.getSelectedItem()));}catch(Exception e){type=FarmPlanEngine.SourceType.UNKNOWN;}sources.add(new FarmPlanEngine.Source(sid,type,unlocked.isChecked(),available.isChecked(),verified.isChecked(),storyChoice.isChecked(),purchaseAuthorized.isChecked()));}return new FarmPlanEngine.Target(id,t,c,f,inventoryKnown.isChecked(),sources);}
+ private void save(){FarmPlanEngine.Target t=readTarget();if(t.itemId==null||t.itemId.isEmpty()||t.targetTotal<=0||t.currentTotal<0||t.freeSlots<0){result.setText("保存失败：请填写有效道具 ID、目标数量、当前数量和空位数。");return;}ContentValues v=new ContentValues();v.put("item_id",t.itemId);v.put("target_total",t.targetTotal);v.put("current_total",t.currentTotal);v.put("free_slots",t.freeSlots);v.put("inventory_known",t.inventoryKnown?1:0);String sid=sourceId.getText().toString().trim();v.put("source_id",sid.isEmpty()?null:sid);v.put("source_type",String.valueOf(sourceType.getSelectedItem()));v.put("source_unlocked",unlocked.isChecked()?1:0);v.put("source_available",available.isChecked()?1:0);v.put("source_verified",verified.isChecked()?1:0);v.put("story_choice",storyChoice.isChecked()?1:0);v.put("purchase_authorized",purchaseAuthorized.isChecked()?1:0);v.put("updated_at",System.currentTimeMillis());long n=helper.getWritableDatabase().insertWithOnConflict("farm_targets",null,v,SQLiteDatabase.CONFLICT_REPLACE);result.setText(n>=0?"已保存到本地 SQLite；尚未执行任何游戏操作。":"保存失败，请检查输入。");}
+ private void evaluate(){FarmPlanEngine.Decision d=FarmPlanEngine.evaluate(readTarget());result.setText("规划状态："+d.state+"\n缺少数量："+d.missing+"\n来源："+(d.sourceId==null?"无":d.sourceId)+"\n原因："+d.reason+"\n\n本页仅做规划，不会自动执行。");}
+ @Override protected void onDestroy(){if(helper!=null)helper.close();super.onDestroy();}
+}
