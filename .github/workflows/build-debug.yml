@@ -1,4 +1,5 @@
 name: Build WVD Pocket 0.073 APK
+# Rebuild after accessibility XML compiler fix
 
 on:
   push:
