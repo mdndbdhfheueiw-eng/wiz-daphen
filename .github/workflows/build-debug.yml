@@ -127,7 +127,7 @@ jobs:
           s = s.replace("0.049", "0.063")
           needle_wiki = '        addButton(root, "Wiki 图鉴 / 装备词条数据库", v -> startActivity(new Intent(this, WikiCatalogActivity.class)));'
           s = s.replace(needle_wiki, needle_wiki + '\n        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));')
-          s = s.replace("addButton(root, \"离线学习 / 策略候选审核\", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));", "addButton(root, \"离线学习 / 策略候选审核\", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));\\n        addButton(root, \"指定道具刷取目标（规划）\", v -> startActivity(new Intent(this, FarmPlanActivity.class)));");
+          s = s.replace("addButton(root, \"离线学习 / 策略候选审核\", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));", "addButton(root, \"离线学习 / 策略候选审核\", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));\n        addButton(root, \"指定道具刷取目标（规划）\", v -> startActivity(new Intent(this, FarmPlanActivity.class)));");
           main.write_text(s)
           floating = app / "java/com/wvdpocket/FloatingPanelService.java"
           floating.write_text(floating.read_text().replace("0.049", "0.063"))
@@ -138,12 +138,12 @@ jobs:
           m = m.replace('<service android:name=".FloatingPanelService"',
                         '<service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n        <service android:name=".FloatingPanelService"')
           m = m.replace('<activity android:name=".MainActivity"',
-                        '<activity android:name=".FarmPlanActivity" android:exported="false" />\\n        <activity android:name=".MainActivity"'
+                        '<activity android:name=".FarmPlanActivity" android:exported="false" />\n        <activity android:name=".MainActivity"'
                         '<activity android:name=".OfflineLearningActivity" android:exported="false" />\n        <activity android:name=".WikiCatalogActivity" android:exported="false" />\n        <activity android:name=".CombatRuleEditorActivity" android:exported="false" />\n        <activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"')
           manifest.write_text(m)
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionName '0.049'", "versionName '0.063'").replace("versionCode 63", "versionCode 64")
-          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"\\ngrep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
+          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"\ngrep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
       - name: Validate project
