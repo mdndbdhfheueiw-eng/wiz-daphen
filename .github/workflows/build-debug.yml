@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.065 APK
+name: Build WVD Pocket 0.066 APK
 
 on:
   push:
@@ -20,6 +20,7 @@ on:
       - 'patches/0.063/**'
       - 'patches/0.064/**'
       - 'patches/0.065/**'
+      - 'patches/0.066/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -55,7 +56,7 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Unpack base and apply 0.050-0.065 patches
+      - name: Unpack base and apply 0.050-0.066 patches
         run: |
           mkdir -p _build_source
           tar -xzf wvd-pocket-source-0.049.tar.gz -C _build_source
@@ -93,6 +94,8 @@ jobs:
           cp patches/0.064/EquipmentTargetActivity.java "$APP/EquipmentTargetActivity.java"
           cp patches/0.065/CaptureSessionGuard.java "$APP/CaptureSessionGuard.java"
           cp patches/0.065/ScreenCaptureService.java "$APP/ScreenCaptureService.java"
+          cp patches/0.066/EquipmentDataMapper.java "$APP/EquipmentDataMapper.java"
+          cp patches/0.066/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
           cp patches/0.057/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
@@ -102,8 +105,9 @@ jobs:
           cp patches/0.055/FarmPlanEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/FarmPlanEngineTest.java
           cp patches/0.063/FarmPlanEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/FarmPlanEngineTest.java
           cp patches/0.065/CaptureSessionGuardTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/CaptureSessionGuardTest.java
+          cp patches/0.066/EquipmentDataMapperTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentDataMapperTest.java
           cp patches/0.055/EquipmentFilterEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentFilterEngineTest.java
-          sed -i "s/versionCode 50/versionCode 66/; s/versionName '0.049'/versionName '0.065'/" _build_source/android-app/app/build.gradle
+          sed -i "s/versionCode 50/versionCode 67/; s/versionName '0.049'/versionName '0.066'/" _build_source/android-app/app/build.gradle
           printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
           printf "dependencies { implementation 'org.jsoup:jsoup:1.18.3' }\n" >> _build_source/android-app/app/build.gradle
           python3 - <<'PY'
@@ -131,7 +135,7 @@ jobs:
               }
           '''
           s = s.replace("    @Override protected void onResume()", handler + "    @Override protected void onResume()")
-          s = s.replace("0.049", "0.065")
+          s = s.replace("0.049", "0.066")
           needle_wiki = '        addButton(root, "Wiki 图鉴 / 装备词条数据库", v -> startActivity(new Intent(this, WikiCatalogActivity.class)));'
           s = s.replace(needle_wiki, needle_wiki + '\n        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));')
           anchor = '        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));'
@@ -140,7 +144,7 @@ jobs:
           s = s.replace(farm_anchor, farm_anchor + chr(10) + '        addButton(root, "装备 / 武器定向筛选", v -> startActivity(new Intent(this, EquipmentTargetActivity.class)));')
           main.write_text(s)
           floating = app / "java/com/wvdpocket/FloatingPanelService.java"
-          floating.write_text(floating.read_text().replace("0.049", "0.065"))
+          floating.write_text(floating.read_text().replace("0.049", "0.066"))
           manifest = app / "AndroidManifest.xml"
           m = manifest.read_text()
           m = m.replace('<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
@@ -160,7 +164,7 @@ jobs:
           ET.parse(manifest)
           ET.parse(manifest)
           validator = Path("_build_source/tools/validate-project.sh")
-          v = validator.read_text().replace("versionName '0.049'", "versionName '0.065'").replace("versionCode 65", "versionCode 66")
+          v = validator.read_text().replace("versionName '0.049'", "versionName '0.066'").replace("versionCode 66", "versionCode 67")
           v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentTargetActivity.java"\ngrep -q "equipment_filters" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"\ngrep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
@@ -199,6 +203,11 @@ jobs:
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/CaptureSessionGuard.java
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/ScreenCaptureService.java
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/CaptureSessionGuardTest.java
+      - name: Validate Daphne equipment data mapper
+        run: |
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/EquipmentDataMapper.java
+          test -f _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentDataMapperTest.java
+          grep -q 'map.get("t")' _build_source/android-app/app/src/main/java/com/wvdpocket/WikiCatalogSync.java
       - name: Validate equipment target filter UI
         run: |
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/EquipmentTargetActivity.java
@@ -217,17 +226,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='66' versionName='0.065'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='67' versionName='0.066'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.065.apk
-          sha256sum artifacts/WVDPocket-debug-0.065.apk | tee artifacts/WVDPocket-debug-0.065.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.066.apk
+          sha256sum artifacts/WVDPocket-debug-0.066.apk | tee artifacts/WVDPocket-debug-0.066.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.065
-          path: artifacts/WVDPocket-debug-0.065.apk*
+          name: WVDPocket-debug-0.066
+          path: artifacts/WVDPocket-debug-0.066.apk*
           retention-days: 30
