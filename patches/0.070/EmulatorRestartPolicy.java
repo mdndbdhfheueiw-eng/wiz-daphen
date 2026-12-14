@@ -16,6 +16,7 @@ public final class EmulatorRestartPolicy {
 
     private int consecutiveFailures;
     private long lastRestartAt = Long.MIN_VALUE;
+    private long lastRestartAttemptAt = Long.MIN_VALUE;
     private boolean restartPending;
     private final Deque<Long> restartHistory = new ArrayDeque<>();
 
@@ -34,8 +35,10 @@ public final class EmulatorRestartPolicy {
         if (!safeToRestart) return Decision.PAUSE_FOR_REVIEW;
         if (restartPending) return Decision.COOLDOWN;
         if (restartHistory.size() >= MAX_RESTARTS_PER_WINDOW) return Decision.PAUSE_FOR_REVIEW;
-        if (lastRestartAt != Long.MIN_VALUE && nowMs - lastRestartAt < MIN_RESTART_INTERVAL_MS)
+        if (lastRestartAttemptAt != Long.MIN_VALUE && nowMs - lastRestartAttemptAt < MIN_RESTART_INTERVAL_MS)
             return Decision.COOLDOWN;
+        // Start cooldown when requesting, not only after confirmation, to prevent retry-click loops.
+        lastRestartAttemptAt = nowMs;
         restartPending = true;
         return Decision.RESTART_ALLOWED;
     }
