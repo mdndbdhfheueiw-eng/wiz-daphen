@@ -60,10 +60,11 @@ public final class WvdAccessibilityService extends AccessibilityService {
         Path path=new Path(); path.moveTo(x,y);
         GestureDescription gesture=new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(path,0,65)).build();
         gestureInProgress=true; lastGestureAt=System.currentTimeMillis();
-        dispatchGesture(gesture,new GestureResultCallback(){
+        boolean accepted = dispatchGesture(gesture,new GestureResultCallback(){
             @Override public void onCompleted(GestureDescription d){gestureInProgress=false;}
             @Override public void onCancelled(GestureDescription d){gestureInProgress=false;}
         },main);
+        if (!accepted) gestureInProgress=false;
     }
     private void stopSession(){sessionActive=false; sessionRequested=false; targetPackage=null; gestureInProgress=false; lastGestureAt=Long.MIN_VALUE;}
     @Override public void onInterrupt(){stopSession();}
