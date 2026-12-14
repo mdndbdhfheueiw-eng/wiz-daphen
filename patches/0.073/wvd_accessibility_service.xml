@@ -5,5 +5,4 @@
     android:accessibilityFeedbackType="feedbackVisual"
     android:notificationTimeout="100"
     android:canPerformGestures="true"
-    android:canRetrieveWindowContent="false"
-    android:accessibilityFlags="0" />
+    android:canRetrieveWindowContent="false"/>
