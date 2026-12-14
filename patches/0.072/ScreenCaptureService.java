@@ -116,11 +116,15 @@ public class ScreenCaptureService extends Service {
                             // Confidence remains 0.0/unknown until calibrated; never treat it as action-ready.
                             LocalLearningDbHelper db = new LocalLearningDbHelper(this);
                             try {
-                                org.json.JSONObject context = new org.json.JSONObject(parsed.toJson());
-                                context.put("source", "MediaProjection");
-                                context.put("confidenceKnown", false);
-                                context.put("actionEligible", false);
-                                db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, context.toString());
+                                try {
+                                    org.json.JSONObject context = new org.json.JSONObject(parsed.toJson());
+                                    context.put("source", "MediaProjection");
+                                    context.put("confidenceKnown", false);
+                                    context.put("actionEligible", false);
+                                    db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, context.toString());
+                                } catch (org.json.JSONException invalidContext) {
+                                    db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, "{\"source\":\"MediaProjection\",\"confidenceKnown\":false,\"actionEligible\":false}");
+                                }
                             } finally { db.close(); }
                         }
                     })
