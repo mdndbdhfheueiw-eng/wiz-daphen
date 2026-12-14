@@ -95,8 +95,8 @@ jobs:
           cp patches/0.065/CaptureSessionGuard.java "$APP/CaptureSessionGuard.java"
           cp patches/0.065/ScreenCaptureService.java "$APP/ScreenCaptureService.java"
           cp patches/0.066/EquipmentDataMapper.java "$APP/EquipmentDataMapper.java"
-          cp patches/0.066/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
           cp patches/0.057/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
+          cp patches/0.066/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
           cp patches/0.056/RecoveryPolicyEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
