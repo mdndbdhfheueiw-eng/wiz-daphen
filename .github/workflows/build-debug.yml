@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.060 APK
+name: Build WVD Pocket 0.061 APK
 
 on:
   push:
@@ -15,6 +15,7 @@ on:
       - 'patches/0.058/**'
       - 'patches/0.059/**'
       - 'patches/0.060/**'
+      - 'patches/0.061/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -50,7 +51,7 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Unpack base and apply 0.050-0.060 patches
+      - name: Unpack base and apply 0.050-0.061 patches
         run: |
           mkdir -p _build_source
           tar -xzf wvd-pocket-source-0.049.tar.gz -C _build_source
@@ -78,6 +79,8 @@ jobs:
           cp patches/0.060/LocalLearningDbHelper.java "$APP/LocalLearningDbHelper.java"
           cp patches/0.060/OfflineLearningStore.java "$APP/OfflineLearningStore.java"
           cp patches/0.060/OfflineLearningActivity.java "$APP/OfflineLearningActivity.java"
+          cp patches/0.061/OfflineLearningEngine.java "$APP/OfflineLearningEngine.java"
+          cp patches/0.061/OfflineLearningEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/OfflineLearningEngineTest.java
           cp patches/0.057/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
@@ -114,7 +117,7 @@ jobs:
               }
           '''
           s = s.replace("    @Override protected void onResume()", handler + "    @Override protected void onResume()")
-          s = s.replace("0.049", "0.060")
+          s = s.replace("0.049", "0.061")
           needle_wiki = '        addButton(root, "Wiki 图鉴 / 装备词条数据库", v -> startActivity(new Intent(this, WikiCatalogActivity.class)));'
           s = s.replace(needle_wiki, needle_wiki + '\n        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));')
           main.write_text(s)
@@ -130,7 +133,7 @@ jobs:
                         '<activity android:name=".OfflineLearningActivity" android:exported="false" />\n        <activity android:name=".WikiCatalogActivity" android:exported="false" />\n        <activity android:name=".CombatRuleEditorActivity" android:exported="false" />\n        <activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"')
           manifest.write_text(m)
           validator = Path("_build_source/tools/validate-project.sh")
-          v = validator.read_text().replace("versionName '0.049'", "versionName '0.060'")
+          v = validator.read_text().replace("versionName '0.049'", "versionName '0.061'")
           v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
