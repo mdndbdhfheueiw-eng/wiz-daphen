@@ -8,3 +8,6 @@
 - Remove app UI code lines that launch Android Accessibility settings.
 - Screen recognition uses MediaProjection only; no game memory reads.
 - No game-input bridge is introduced in this patch.
+
+
+Build note: workflow Python line filtering uses a newline join; final workflow fix committed after initial dispatch.
