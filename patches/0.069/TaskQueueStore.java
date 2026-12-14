@@ -37,10 +37,14 @@ public final class TaskQueueStore {
  }
  public boolean markDispatched(String id){
   SQLiteDatabase db=helper.getWritableDatabase();ContentValues v=new ContentValues();v.put("state","VERIFYING");v.put("updated_at",System.currentTimeMillis());v.put("note","外部执行器报告发送；等待正向结果核验");
-  int changed=db.update("task_queue",v,"task_id=? AND state='READY'",new String[]{id});
-  if(changed!=1)return false;
-  db.execSQL("UPDATE task_queue SET attempts=attempts+1 WHERE task_id=?",new Object[]{id});
-  return true;
+  db.beginTransaction();
+  try {
+   int changed=db.update("task_queue",v,"task_id=? AND state='READY'",new String[]{id});
+   if(changed!=1)return false;
+   db.execSQL("UPDATE task_queue SET attempts=attempts+1 WHERE task_id=?",new Object[]{id});
+   db.setTransactionSuccessful();
+   return true;
+  } finally { db.endTransaction(); }
  }
  public boolean verify(String id,boolean positiveEvidence,boolean retryAllowed){
   SQLiteDatabase db=helper.getWritableDatabase();int attempts=0,max=0;
