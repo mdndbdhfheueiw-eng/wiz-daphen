@@ -26,7 +26,7 @@ on:
       - 'patches/0.069/**'
       - 'patches/0.070/**'
       - 'patches/0.071/**'
-      - 'patches/0.073/**'
+      - 'patches/0.072/**'
       - 'patches/0.073/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
@@ -113,7 +113,7 @@ jobs:
           mkdir -p _build_source/android-app/app/src/main/assets
           cp patches/0.071/TaskCatalogActivity.java "$APP/TaskCatalogActivity.java"
           cp patches/0.071/quest.json _build_source/android-app/app/src/main/assets/quest.json
-          cp patches/0.073/ScreenCaptureService.java "$APP/ScreenCaptureService.java"
+          cp patches/0.072/ScreenCaptureService.java "$APP/ScreenCaptureService.java"
           cp patches/0.073/ObservationDashboardActivity.java "$APP/ObservationDashboardActivity.java"
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
@@ -216,14 +216,16 @@ jobs:
           cp patches/0.073/AccessibilityInputPolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/AccessibilityInputPolicyTest.java
           mkdir -p "$APP/res/xml" "$APP/res/values"
           cp patches/0.073/wvd_accessibility_service.xml "$APP/res/xml/wvd_accessibility_service.xml"
-          cat >> "$APP/res/values/strings.xml" <<'EOF'
-          <resources>
-              <string name="wvd_accessibility_service_description">仅在你启动游戏自动任务时执行指定点击；不拦截手动触屏，不语音播报。</string>
-          </resources>
-          EOF
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
+          strings = Path("_build_source/android-app/app/src/main/res/values/strings.xml")
+          st = ET.parse(strings)
+          sr = st.getroot()
+          if not any(x.get("name") == "wvd_accessibility_service_description" for x in sr.findall("string")):
+              node = ET.SubElement(sr, "string", {"name":"wvd_accessibility_service_description"})
+              node.text = "仅在你启动游戏自动任务时执行指定点击；不拦截手动触屏，不语音播报。"
+          st.write(strings, encoding="utf-8", xml_declaration=True)
           manifest = Path("_build_source/android-app/app/src/main/AndroidManifest.xml")
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
           tree = ET.parse(manifest)
