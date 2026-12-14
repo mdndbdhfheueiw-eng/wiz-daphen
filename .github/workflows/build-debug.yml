@@ -25,6 +25,7 @@ on:
       - 'patches/0.068/**'
       - 'patches/0.069/**'
       - 'patches/0.070/**'
+      - 'patches/0.071/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -107,6 +108,9 @@ jobs:
           cp patches/0.067/AutoTaskEngine.java "$APP/AutoTaskEngine.java"
           cp patches/0.068/TaskExecutionCoordinator.java "$APP/TaskExecutionCoordinator.java"
           cp patches/0.070/EmulatorRestartPolicy.java "$APP/EmulatorRestartPolicy.java"
+          mkdir -p "$APP/assets"
+          cp patches/0.071/TaskCatalogActivity.java "$APP/TaskCatalogActivity.java"
+          cp patches/0.071/quest.json "$APP/assets/quest.json"
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
           cp patches/0.056/RecoveryPolicyEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
@@ -156,7 +160,7 @@ jobs:
           anchor = '        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));'
           s = s.replace(anchor, anchor + chr(10) + '        addButton(root, "指定道具刷取目标（规划）", v -> startActivity(new Intent(this, FarmPlanActivity.class)));')
           farm_anchor = '        addButton(root, "指定道具刷取目标（规划）", v -> startActivity(new Intent(this, FarmPlanActivity.class)));'
-          s = s.replace(farm_anchor, farm_anchor + chr(10) + '        addButton(root, "装备 / 武器定向筛选", v -> startActivity(new Intent(this, EquipmentTargetActivity.class)));')
+          s = s.replace(farm_anchor, farm_anchor + chr(10) + '        addButton(root, "装备 / 武器定向筛选", v -> startActivity(new Intent(this, EquipmentTargetActivity.class)));' + chr(10) + '        addButton(root, "原版 WVD 任务目录（导入）", v -> startActivity(new Intent(this, TaskCatalogActivity.class)));')
           main.write_text(s)
           floating = app / "java/com/wvdpocket/FloatingPanelService.java"
           floating.write_text(floating.read_text().replace("0.049", "0.066"))
@@ -172,7 +176,7 @@ jobs:
           tree = ET.parse(manifest)
           app_node = tree.getroot().find("application")
           android_ns = "{http://schemas.android.com/apk/res/android}"
-          for name in [".EquipmentTargetActivity", ".FarmPlanActivity", ".OfflineLearningActivity", ".WikiCatalogActivity", ".CombatRuleEditorActivity", ".ChineseOcrActivity"]:
+          for name in [".TaskCatalogActivity", ".EquipmentTargetActivity", ".FarmPlanActivity", ".OfflineLearningActivity", ".WikiCatalogActivity", ".CombatRuleEditorActivity", ".ChineseOcrActivity"]:
               if not any(a.get(android_ns + "name") == name for a in app_node.findall("activity")):
                   ET.SubElement(app_node, "activity", {android_ns + "name": name, android_ns + "exported": "false"})
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
@@ -180,7 +184,7 @@ jobs:
           ET.parse(manifest)
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionName '0.049'", "versionName '0.071'").replace("versionCode 66", "versionCode 71")
-          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentTargetActivity.java"\ngrep -q "equipment_filters" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"\ngrep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
+          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/TaskCatalogActivity.java"\ntest -f "$APP/app/src/main/assets/quest.json"\ngrep -q "原版 WVD 任务目录" "$APP/app/src/main/java/com/wvdpocket/TaskCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentTargetActivity.java"\ngrep -q "equipment_filters" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"\ngrep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
       - name: Validate emulator restart rate limit policy
