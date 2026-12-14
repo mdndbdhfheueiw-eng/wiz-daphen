@@ -122,7 +122,7 @@ public class ScreenCaptureService extends Service {
                                     context.put("confidenceKnown", false);
                                     context.put("actionEligible", false);
                                     db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, context.toString());
-                                } catch (org.json.JSONException invalidContext) {
+                                } catch (Exception invalidContext) {
                                     db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, "{\"source\":\"MediaProjection\",\"confidenceKnown\":false,\"actionEligible\":false}");
                                 }
                             } finally { db.close(); }
