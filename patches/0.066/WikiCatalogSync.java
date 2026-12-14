@@ -41,7 +41,7 @@ public final class WikiCatalogSync {
                     String level=source.category.equals("equipment")?map.get("t"):map.get("lv");
                     String entryId=source.category+":"+identity+":"+zh+(level==null?"":":"+level);
                     String payload=raw.toString();
-                    if(source.category.equals("equipment"))payload=EquipmentDataMapper.map(map).toString();
+                    if(source.category.equals("equipment")){try{payload=EquipmentDataMapper.map(map).toString();}catch(Exception mappingError){throw new IOException("Invalid equipment row mapping",mappingError);}}
                     store.upsertEntry(entryId,source.category,zh,original,payload,sourceId);imported++;
                 }
             }
