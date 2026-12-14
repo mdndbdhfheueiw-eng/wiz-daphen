@@ -191,7 +191,7 @@ jobs:
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           main = app / "java/com/wvdpocket/MainActivity.java"
           main_text = main.read_text()
-          main_text = "\\n".join(line for line in main_text.splitlines() if "ACTION_ACCESSIBILITY_SETTINGS" not in line and "AccessibilityService" not in line)
+          main_text = "\n".join(line for line in main_text.splitlines() if "ACTION_ACCESSIBILITY_SETTINGS" not in line and "AccessibilityService" not in line)
           main.write_text(main_text)
           tree = ET.parse(manifest)
           app_node = tree.getroot().find("application")
