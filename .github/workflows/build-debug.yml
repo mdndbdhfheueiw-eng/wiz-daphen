@@ -154,7 +154,6 @@ jobs:
                   ET.SubElement(app_node, "activity", {android_ns + "name": name, android_ns + "exported": "false"})
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           ET.parse(manifest)
-          import xml.etree.ElementTree as ET
           ET.parse(manifest)
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionName '0.049'", "versionName '0.064'").replace("versionCode 64", "versionCode 65")
