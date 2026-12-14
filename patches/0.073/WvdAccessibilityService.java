@@ -22,7 +22,7 @@ public final class WvdAccessibilityService extends AccessibilityService {
     public static final String EXTRA_Y = "tap_y";
     private final Handler main = new Handler(Looper.getMainLooper());
     private String targetPackage, foregroundPackage;
-    private boolean sessionActive, gestureInProgress, receiverRegistered;
+    private boolean sessionActive, sessionRequested, gestureInProgress, receiverRegistered;
     private long lastGestureAt = Long.MIN_VALUE;
     private final BroadcastReceiver commands = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -31,6 +31,7 @@ public final class WvdAccessibilityService extends AccessibilityService {
                 String pkg = intent.getStringExtra(EXTRA_PACKAGE);
                 if (pkg == null || pkg.trim().isEmpty()) { stopSession(); return; }
                 targetPackage = pkg.trim();
+                sessionRequested = true;
                 sessionActive = targetPackage.equals(foregroundPackage);
             } else if (ACTION_STOP.equals(intent.getAction())) stopSession();
             else if (ACTION_TAP.equals(intent.getAction())) dispatchRequestedTap(intent.getFloatExtra(EXTRA_X,-1f), intent.getFloatExtra(EXTRA_Y,-1f));
@@ -47,7 +48,8 @@ public final class WvdAccessibilityService extends AccessibilityService {
         if(e==null) return; int t=e.getEventType();
         if(t!=AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && t!=AccessibilityEvent.TYPE_WINDOWS_CHANGED) return;
         CharSequence p=e.getPackageName(); foregroundPackage=p==null?null:p.toString();
-        if(sessionActive && AccessibilityInputPolicy.shouldStopSession(foregroundPackage,targetPackage)) stopSession();
+        if(sessionRequested && AccessibilityInputPolicy.shouldStopSession(foregroundPackage,targetPackage)) stopSession();
+        else if(sessionRequested && targetPackage != null && targetPackage.equals(foregroundPackage)) sessionActive=true;
     }
     private void dispatchRequestedTap(float x,float y) {
         if(Build.VERSION.SDK_INT<24) return;
@@ -63,7 +65,7 @@ public final class WvdAccessibilityService extends AccessibilityService {
             @Override public void onCancelled(GestureDescription d){gestureInProgress=false;}
         },main);
     }
-    private void stopSession(){sessionActive=false; gestureInProgress=false; lastGestureAt=Long.MIN_VALUE;}
+    private void stopSession(){sessionActive=false; sessionRequested=false; targetPackage=null; gestureInProgress=false; lastGestureAt=Long.MIN_VALUE;}
     @Override public void onInterrupt(){stopSession();}
     @Override public boolean onUnbind(Intent i){stopSession();return super.onUnbind(i);}
     @Override public void onDestroy(){stopSession(); if(receiverRegistered){try{unregisterReceiver(commands);}catch(IllegalArgumentException ignored){}} super.onDestroy();}
