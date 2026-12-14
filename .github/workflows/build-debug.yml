@@ -191,7 +191,7 @@ jobs:
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           main = app / "java/com/wvdpocket/MainActivity.java"
           main_text = main.read_text()
-          main_text = "\n".join(line for line in main_text.splitlines() if "ACTION_ACCESSIBILITY_SETTINGS" not in line and "AccessibilityService" not in line)
+          main_text = "\n".join(line for line in main_text.splitlines() if "ACTION_ACCESSIBILITY_SETTINGS" not in line)
           main.write_text(main_text)
           tree = ET.parse(manifest)
           app_node = tree.getroot().find("application")
@@ -289,13 +289,13 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='70' versionName='0.070'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='72' versionName='0.072'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.070.apk
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.072.apk
           sha256sum artifacts/WVDPocket-debug-0.070.apk | tee artifacts/WVDPocket-debug-0.070.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
