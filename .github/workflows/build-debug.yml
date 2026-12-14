@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.072 APK
+name: Build WVD Pocket 0.073 APK
 
 on:
   push:
@@ -26,7 +26,8 @@ on:
       - 'patches/0.069/**'
       - 'patches/0.070/**'
       - 'patches/0.071/**'
-      - 'patches/0.072/**'
+      - 'patches/0.073/**'
+      - 'patches/0.073/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -112,8 +113,8 @@ jobs:
           mkdir -p _build_source/android-app/app/src/main/assets
           cp patches/0.071/TaskCatalogActivity.java "$APP/TaskCatalogActivity.java"
           cp patches/0.071/quest.json _build_source/android-app/app/src/main/assets/quest.json
-          cp patches/0.072/ScreenCaptureService.java "$APP/ScreenCaptureService.java"
-          cp patches/0.072/ObservationDashboardActivity.java "$APP/ObservationDashboardActivity.java"
+          cp patches/0.073/ScreenCaptureService.java "$APP/ScreenCaptureService.java"
+          cp patches/0.073/ObservationDashboardActivity.java "$APP/ObservationDashboardActivity.java"
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
           cp patches/0.056/RecoveryPolicyEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
@@ -128,7 +129,7 @@ jobs:
           cp patches/0.069/TaskQueueActionPolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/TaskQueueActionPolicyTest.java
           cp patches/0.070/EmulatorRestartPolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EmulatorRestartPolicyTest.java
           cp patches/0.055/EquipmentFilterEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentFilterEngineTest.java
-          sed -i "s/versionCode 50/versionCode 72/; s/versionName '0.049'/versionName '0.072'/" _build_source/android-app/app/build.gradle
+          sed -i "s/versionCode 50/versionCode 72/; s/versionName '0.049'/versionName '0.073'/" _build_source/android-app/app/build.gradle
           printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
           printf "dependencies { implementation 'org.jsoup:jsoup:1.18.3' }\n" >> _build_source/android-app/app/build.gradle
           python3 - <<'PY'
@@ -202,10 +203,59 @@ jobs:
           ET.parse(manifest)
           ET.parse(manifest)
           validator = Path("_build_source/tools/validate-project.sh")
-          v = validator.read_text().replace("versionName '0.049'", "versionName '0.072'").replace("versionCode 66", "versionCode 72")
+          v = validator.read_text().replace("versionName '0.049'", "versionName '0.073'").replace("versionCode 66", "versionCode 72")
           v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ObservationDashboardActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/TaskCatalogActivity.java"\ntest -f "$APP/app/src/main/assets/quest.json"\ngrep -q "原版 WVD 任务目录" "$APP/app/src/main/java/com/wvdpocket/TaskCatalogActivity.java"\ngrep -q "实机观测数据" "$APP/app/src/main/java/com/wvdpocket/ObservationDashboardActivity.java"\ngrep -q "persist OCR observations regardless" "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\n! grep -q "BIND_ACCESSIBILITY_SERVICE" "$APP/app/src/main/AndroidManifest.xml"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentTargetActivity.java"\ngrep -q "equipment_filters" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"\ngrep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
+      - name: Install 0.073 accessibility bridge with non-interference safeguards
+        run: |
+          APP=_build_source/android-app/app/src/main
+          JAVA="$APP/java/com/wvdpocket"
+          cp patches/0.073/AccessibilityInputPolicy.java "$JAVA/AccessibilityInputPolicy.java"
+          cp patches/0.073/WvdAccessibilityService.java "$JAVA/WvdAccessibilityService.java"
+          cp patches/0.073/AccessibilityInputPolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/AccessibilityInputPolicyTest.java
+          mkdir -p "$APP/res/xml" "$APP/res/values"
+          cp patches/0.073/wvd_accessibility_service.xml "$APP/res/xml/wvd_accessibility_service.xml"
+          cat >> "$APP/res/values/strings.xml" <<'EOF'
+          <resources>
+              <string name="wvd_accessibility_service_description">仅在你启动游戏自动任务时执行指定点击；不拦截手动触屏，不语音播报。</string>
+          </resources>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          manifest = Path("_build_source/android-app/app/src/main/AndroidManifest.xml")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          app = root.find("application")
+          ns = "{http://schemas.android.com/apk/res/android}"
+          name = ".WvdAccessibilityService"
+          if not any(x.get(ns+"name") == name for x in app.findall("service")):
+              service = ET.SubElement(app, "service", {
+                  ns+"name": name,
+                  ns+"permission": "android.permission.BIND_ACCESSIBILITY_SERVICE",
+                  ns+"exported": "true"
+              })
+              filt = ET.SubElement(service, "intent-filter")
+              ET.SubElement(filt, "action", {ns+"name":"android.accessibilityservice.AccessibilityService"})
+              ET.SubElement(service, "meta-data", {
+                  ns+"name":"android.accessibilityservice",
+                  ns+"resource":"@xml/wvd_accessibility_service"
+              })
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          gradle = Path("_build_source/android-app/app/build.gradle")
+          g = gradle.read_text().replace("versionCode 72", "versionCode 73").replace("versionName '0.073'", "versionName '0.073'")
+          gradle.write_text(g)
+          validator = Path("_build_source/tools/validate-project.sh")
+          v = validator.read_text().replace("versionCode 72", "versionCode 73").replace("versionName '0.073'", "versionName '0.073'")
+          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/WvdAccessibilityService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/AccessibilityInputPolicy.java"\ntest -f "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"\ngrep -q "feedbackVisual" "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"\ngrep -q "canRetrieveWindowContent=\\"false\\"" "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"\ngrep -q "BIND_ACCESSIBILITY_SERVICE" "$APP/app/src/main/AndroidManifest.xml"\n'
+          validator.write_text(v)
+          PY
+          grep -q 'feedbackVisual' "$APP/res/xml/wvd_accessibility_service.xml"
+          grep -q 'canRetrieveWindowContent="false"' "$APP/res/xml/wvd_accessibility_service.xml"
+          grep -q 'BIND_ACCESSIBILITY_SERVICE' "$APP/AndroidManifest.xml"
+          grep -q 'AccessibilityInputPolicyTest' _build_source/android-app/app/src/test/java/com/wvdpocket/AccessibilityInputPolicyTest.java
       - name: Validate emulator restart rate limit policy
         run: |
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/EmulatorRestartPolicy.java
@@ -289,17 +339,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='72' versionName='0.072'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='73' versionName='0.073'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.072.apk
-          sha256sum artifacts/WVDPocket-debug-0.072.apk | tee artifacts/WVDPocket-debug-0.072.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.073.apk
+          sha256sum artifacts/WVDPocket-debug-0.073.apk | tee artifacts/WVDPocket-debug-0.073.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.072
-          path: artifacts/WVDPocket-debug-0.072.apk*
+          name: WVDPocket-debug-0.073
+          path: artifacts/WVDPocket-debug-0.073.apk*
           retention-days: 30
