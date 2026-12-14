@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.069 APK
+name: Build WVD Pocket 0.070 APK
 
 on:
   push:
@@ -24,6 +24,7 @@ on:
       - 'patches/0.067/**'
       - 'patches/0.068/**'
       - 'patches/0.069/**'
+      - 'patches/0.070/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -59,7 +60,7 @@ jobs:
         run: |
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Unpack base and apply 0.050-0.069 patches
+      - name: Unpack base and apply 0.050-0.070 patches
         run: |
           mkdir -p _build_source
           tar -xzf wvd-pocket-source-0.049.tar.gz -C _build_source
@@ -105,6 +106,7 @@ jobs:
           cp patches/0.066/WikiCatalogSync.java "$APP/WikiCatalogSync.java"
           cp patches/0.067/AutoTaskEngine.java "$APP/AutoTaskEngine.java"
           cp patches/0.068/TaskExecutionCoordinator.java "$APP/TaskExecutionCoordinator.java"
+          cp patches/0.070/EmulatorRestartPolicy.java "$APP/EmulatorRestartPolicy.java"
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
           cp patches/0.056/RecoveryPolicyEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
@@ -117,8 +119,9 @@ jobs:
           cp patches/0.067/AutoTaskEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/AutoTaskEngineTest.java
           cp patches/0.068/TaskExecutionCoordinatorTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/TaskExecutionCoordinatorTest.java
           cp patches/0.069/TaskQueueActionPolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/TaskQueueActionPolicyTest.java
+          cp patches/0.070/EmulatorRestartPolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EmulatorRestartPolicyTest.java
           cp patches/0.055/EquipmentFilterEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentFilterEngineTest.java
-          sed -i "s/versionCode 50/versionCode 70/; s/versionName '0.049'/versionName '0.069'/" _build_source/android-app/app/build.gradle
+          sed -i "s/versionCode 50/versionCode 70/; s/versionName '0.049'/versionName '0.070'/" _build_source/android-app/app/build.gradle
           printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
           printf "dependencies { implementation 'org.jsoup:jsoup:1.18.3' }\n" >> _build_source/android-app/app/build.gradle
           python3 - <<'PY'
@@ -179,6 +182,12 @@ jobs:
           v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentTargetActivity.java"\ngrep -q "equipment_filters" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"\ngrep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
+      - name: Validate emulator restart rate limit policy
+        run: |
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/EmulatorRestartPolicy.java
+          test -f _build_source/android-app/app/src/test/java/com/wvdpocket/EmulatorRestartPolicyTest.java
+          grep -q 'FAILURE_THRESHOLD = 10' _build_source/android-app/app/src/main/java/com/wvdpocket/EmulatorRestartPolicy.java
+          grep -q 'MAX_RESTARTS_PER_WINDOW = 2' _build_source/android-app/app/src/main/java/com/wvdpocket/EmulatorRestartPolicy.java
       - name: Validate persistent task queue migration
         run: |
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/TaskQueueStore.java
@@ -256,14 +265,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='70' versionName='0.069'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='71' versionName='0.070'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.069.apk
-          sha256sum artifacts/WVDPocket-debug-0.069.apk | tee artifacts/WVDPocket-debug-0.069.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.070.apk
+          sha256sum artifacts/WVDPocket-debug-0.070.apk | tee artifacts/WVDPocket-debug-0.069.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
