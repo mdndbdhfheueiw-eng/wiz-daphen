@@ -186,7 +186,7 @@ jobs:
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/TaskQueueActionPolicyTest.java
           grep -q 'DB_VERSION=6' _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
           grep -q 'CREATE TABLE IF NOT EXISTS task_queue' _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
-          grep -q 'TEMPLE_REVIVE' _build_source/android-app/app/src/main/java/com/wvdpocket/TaskQueueActionPolicyTest.java
+          grep -q 'TEMPLE_REVIVE' _build_source/android-app/app/src/test/java/com/wvdpocket/TaskQueueActionPolicyTest.java
       - name: Validate task queue and verification coordinator
         run: |
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/TaskExecutionCoordinator.java
