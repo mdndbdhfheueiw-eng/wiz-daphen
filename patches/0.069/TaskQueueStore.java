@@ -36,8 +36,11 @@ public final class TaskQueueStore {
   return helper.getWritableDatabase().update("task_queue",v,"task_id=? AND state IN ('PENDING','RETRY_WAIT') AND ui_verified=1 AND ash_risk='PROVEN_NONE' AND preconditions_verified=1",new String[]{id})==1;
  }
  public boolean markDispatched(String id){
-  SQLiteDatabase db=helper.getWritableDatabase();db.execSQL("UPDATE task_queue SET state='VERIFYING',attempts=attempts+1,updated_at=?,note='外部执行器报告发送；等待正向结果核验' WHERE task_id=? AND state='READY'",new Object[]{System.currentTimeMillis(),id});
-  try(Cursor c=db.rawQuery("SELECT state FROM task_queue WHERE task_id=?",new String[]{id})){return c.moveToFirst()&&"VERIFYING".equals(c.getString(0));}
+  SQLiteDatabase db=helper.getWritableDatabase();ContentValues v=new ContentValues();v.put("state","VERIFYING");v.put("updated_at",System.currentTimeMillis());v.put("note","外部执行器报告发送；等待正向结果核验");
+  int changed=db.update("task_queue",v,"task_id=? AND state='READY'",new String[]{id});
+  if(changed!=1)return false;
+  db.execSQL("UPDATE task_queue SET attempts=attempts+1 WHERE task_id=?",new Object[]{id});
+  return true;
  }
  public boolean verify(String id,boolean positiveEvidence,boolean retryAllowed){
   SQLiteDatabase db=helper.getWritableDatabase();int attempts=0,max=0;
