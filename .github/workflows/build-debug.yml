@@ -145,7 +145,6 @@ jobs:
                         '<service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n        <service android:name=".FloatingPanelService"')
           m = m.replace('<activity android:name=".MainActivity"',
                         '<activity android:name=".EquipmentTargetActivity" android:exported="false" />' + chr(10) + '<activity android:name=".FarmPlanActivity" android:exported="false" />' + chr(10) + '<activity android:name=".OfflineLearningActivity" android:exported="false" />' + chr(10) + '<activity android:name=".WikiCatalogActivity" android:exported="false" />' + chr(10) + '<activity android:name=".CombatRuleEditorActivity" android:exported="false" />' + chr(10) + '<activity android:name=".ChineseOcrActivity" android:exported="false" />' + chr(10) + '        <activity android:name=".MainActivity"'
-                        '<activity android:name=".OfflineLearningActivity" android:exported="false" />\n        <activity android:name=".WikiCatalogActivity" android:exported="false" />\n        <activity android:name=".CombatRuleEditorActivity" android:exported="false" />\n        <activity android:name=".ChineseOcrActivity" android:exported="false" />\n        <activity android:name=".MainActivity"')
           manifest.write_text(m)
           import xml.etree.ElementTree as ET
           ET.parse(manifest)
