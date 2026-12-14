@@ -143,9 +143,17 @@ jobs:
                         '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />')
           m = m.replace('<service android:name=".FloatingPanelService"',
                         '<service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n        <service android:name=".FloatingPanelService"')
-          m = m.replace('<activity android:name=".MainActivity"',
-                        '<activity android:name=".EquipmentTargetActivity" android:exported="false" />' + chr(10) + '<activity android:name=".FarmPlanActivity" android:exported="false" />' + chr(10) + '<activity android:name=".OfflineLearningActivity" android:exported="false" />' + chr(10) + '<activity android:name=".WikiCatalogActivity" android:exported="false" />' + chr(10) + '<activity android:name=".CombatRuleEditorActivity" android:exported="false" />' + chr(10) + '<activity android:name=".ChineseOcrActivity" android:exported="false" />' + chr(10) + '        <activity android:name=".MainActivity"'
           manifest.write_text(m)
+          import xml.etree.ElementTree as ET
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest)
+          app_node = tree.getroot().find("application")
+          android_ns = "{http://schemas.android.com/apk/res/android}"
+          for name in [".EquipmentTargetActivity", ".FarmPlanActivity", ".OfflineLearningActivity", ".WikiCatalogActivity", ".CombatRuleEditorActivity", ".ChineseOcrActivity"]:
+              if not any(a.get(android_ns + "name") == name for a in app_node.findall("activity")):
+                  ET.SubElement(app_node, "activity", {android_ns + "name": name, android_ns + "exported": "false"})
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          ET.parse(manifest)
           import xml.etree.ElementTree as ET
           ET.parse(manifest)
           validator = Path("_build_source/tools/validate-project.sh")
