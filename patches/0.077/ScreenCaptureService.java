@@ -55,6 +55,10 @@ public class ScreenCaptureService extends Service {
         else resultData = intent.getParcelableExtra(EXTRA_RESULT_DATA);
         CaptureSessionGuard.Result gate = captureGuard.consume(resultCode, resultData != null,
                 projection != null || virtualDisplay != null);
+        if (gate == CaptureSessionGuard.Result.ALREADY_ACTIVE) {
+            // A duplicate start request must not tear down the already-running capture session.
+            return START_NOT_STICKY;
+        }
         if (gate != CaptureSessionGuard.Result.ACCEPTED) {
             stopSelf(startId);
             return START_NOT_STICKY;
