@@ -131,7 +131,7 @@ public class ScreenCaptureService extends Service {
                                         db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, context.toString());
                                     } catch (Exception invalidContext) {
                                         db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0,
-                                                "{\\"source\\":\\"MediaProjection\\",\\"confidenceKnown\\":false,\\"actionEligible\\":false}");
+                                                "{}");
                                     }
                                 } finally { db.close(); }
                             }
