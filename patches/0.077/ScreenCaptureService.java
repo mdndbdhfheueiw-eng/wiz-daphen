@@ -111,15 +111,19 @@ public class ScreenCaptureService extends Service {
             recognizer.process(InputImage.fromBitmap(bitmap, 0))
                     .addOnSuccessListener(result -> {
                         String raw = result.getText();
-                        if (raw != null && !raw.trim().isEmpty() && !raw.equals(lastText)) {
-                            lastText = raw;
-                            GameStateParser.ParsedState parsed = GameStateParser.parse(raw);
-                            getSharedPreferences("wvd-pocket", MODE_PRIVATE).edit()
-                                    .putString("last_live_ocr_text", raw)
-                                    .putString("last_live_game_state", parsed.toJson())
+                        if (raw != null && !raw.trim().isEmpty()) {
+                            android.content.SharedPreferences.Editor live = getSharedPreferences("wvd-pocket", MODE_PRIVATE).edit()
                                     .putLong("last_live_ocr_at", System.currentTimeMillis())
                                     .putBoolean("live_ocr_running", true)
-                                    .apply();
+                                    .putString("last_live_ocr_error", "");
+                            if (!raw.equals(lastText)) {
+                                lastText = raw;
+                                GameStateParser.ParsedState parsed = GameStateParser.parse(raw);
+                                live.putString("last_live_ocr_text", raw)
+                                        .putString("last_live_game_state", parsed.toJson());
+                            }
+                            live.apply();
+                            if (!raw.equals(lastText)) lastText = raw;
                             // User explicitly started a MediaProjection observation session:
                             // persist OCR observations regardless of the optional strategy-learning toggle.
                             // Confidence remains 0.0/unknown until calibrated; never treat it as action-ready.
