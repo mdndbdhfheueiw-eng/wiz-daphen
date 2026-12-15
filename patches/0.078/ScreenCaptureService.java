@@ -29,7 +29,7 @@ import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions;
 
 import java.nio.ByteBuffer;
 
-/** User-authorized screen capture session with on-device Chinese OCR; no game input is sent. */
+/** User-authorized screen capture session with on-device Chinese OCR; no game input is sent. Runtime evidence is recorded by the 0.079 wrapper. */
 public class ScreenCaptureService extends Service {
     public static final String EXTRA_RESULT_CODE = "projection_result_code";
     public static final String EXTRA_RESULT_DATA = "projection_result_data";
