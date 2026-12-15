@@ -434,6 +434,7 @@ grep -q "BIND_ACCESSIBILITY_SERVICE" "$APP/app/src/main/AndroidManifest.xml"
           cp patches/0.080/WillpowerRecoveryPolicy.java "$JAVA/WillpowerRecoveryPolicy.java"
           cp patches/0.080/CharacterResourceStore.java "$JAVA/CharacterResourceStore.java"
           cp patches/0.080/RecoveryPolicyEngine.java "$JAVA/RecoveryPolicyEngine.java"
+          mkdir -p _build_source/android-app/app/src/test/java/com/wvdpocket
           cp patches/0.080/RecoveryPolicyResourceTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyResourceTest.java
           cp database/migrations/003_character_combat_resources.sql "$APP/assets/migrations/003_character_combat_resources.sql"
           python3 tools/apply_character_resources_080.py
