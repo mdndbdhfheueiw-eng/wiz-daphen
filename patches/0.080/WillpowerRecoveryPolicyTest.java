@@ -8,7 +8,7 @@ public class WillpowerRecoveryPolicyTest {
     @Test public void willpowerRecoversOnePerSixMinutesAndKeepsRemainder() {
         WillpowerRecoveryPolicy.Recovery r = WillpowerRecoveryPolicy.recoverWillpower(
                 50, 100, 0, 13 * MIN);
-        assertEquals(2, r.current);
+        assertEquals(52, r.current);
     }
     @Test public void willpowerRecoveryUsesFullTicksOnly() {
         WillpowerRecoveryPolicy.Recovery r = WillpowerRecoveryPolicy.recoverWillpower(
