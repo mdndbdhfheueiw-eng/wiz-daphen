@@ -38,11 +38,14 @@ on:
       - 'patches/0.080/**'
       - 'patches/0.081/**'
       - 'patches/0.082/**'
+      - 'patches/0.083/**'
       - 'tools/apply_resource_ocr_081.py'
       - 'tools/apply_resource_ocr_082.py'
+      - 'tools/apply_development_journal_083.py'
       - 'docs/COMBAT_RESOURCE_OCR_0.081.md'
       - 'docs/COMBAT_RESOURCE_OCR_0.082.md'
       - 'database/migrations/003_character_combat_resources.sql'
+      - 'database/migrations/004_development_journal.sql'
       - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
       - 'tools/apply_character_resources_080.py'
       - 'database/migrations/002_runtime_memory.sql'
@@ -431,6 +434,16 @@ jobs:
           grep -q "versionName '0.082'" _build_source/android-app/app/build.gradle
           grep -q 'willpowerInvalid' _build_source/android-app/app/src/main/java/com/wvdpocket/CombatResourceTextParser.java
           grep -q 'cap != 3' _build_source/android-app/app/src/main/java/com/wvdpocket/CombatResourceTextParser.java
+      - name: Install device development journal SQLite schema v4 (0.083)
+        run: |
+          python3 tools/apply_development_journal_083.py
+          APP=_build_source/android-app/app/src/main
+          test -s "$APP/assets/migrations/004_development_journal.sql"
+          grep -q 'DB_VERSION = 4' "$APP/java/com/wvdpocket/RuntimeMemoryStore.java"
+          grep -q 'migrations/004_development_journal.sql' "$APP/java/com/wvdpocket/RuntimeMemoryStore.java"
+          grep -q 'CREATE TABLE IF NOT EXISTS development_journal' "$APP/assets/migrations/004_development_journal.sql"
+          grep -q 'versionCode 83' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.083'" _build_source/android-app/app/build.gradle
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
@@ -489,17 +502,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='82' versionName='0.082'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='83' versionName='0.083'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.082.apk
-          sha256sum artifacts/WVDPocket-debug-0.082.apk | tee artifacts/WVDPocket-debug-0.082.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.083.apk
+          sha256sum artifacts/WVDPocket-debug-0.082.apk | tee artifacts/WVDPocket-debug-0.083.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.082
+          name: WVDPocket-debug-0.083
           path: artifacts/WVDPocket-debug-0.082.apk*
           retention-days: 30
