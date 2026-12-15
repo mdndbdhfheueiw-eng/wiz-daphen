@@ -40,7 +40,7 @@ g=gradle.read_text()
 assert "versionCode 80" in g and "versionName '0.080'" in g
 gradle.write_text(g.replace("versionCode 80","versionCode 81").replace("versionName '0.080'","versionName '0.081'"))
 validator=Path("_build_source/tools/validate-project.sh")
-v=validator.read_text()
+v=validator.read_text().replace("versionCode 80","versionCode 81").replace("versionName '0.080'","versionName '0.081'")
 v+="""
 test -s "$APP/app/src/main/java/com/wvdpocket/CombatResourceTextParser.java"
 test -s "$APP/app/src/test/java/com/wvdpocket/CombatResourceTextParserTest.java"
