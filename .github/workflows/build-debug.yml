@@ -387,7 +387,7 @@ jobs:
           JAVA="$APP/java/com/wvdpocket"
           cp patches/0.080/RuntimeMemoryStore.java "$JAVA/RuntimeMemoryStore.java"
           cp patches/0.080/WillpowerRecoveryPolicy.java "$JAVA/WillpowerRecoveryPolicy.java"
-          cp patches/0.080/CharacterResourceStore.java "$JAVA/CharacterResourceStore.java"
+          cp patches/0.080/CharacterResourceStore.java "$JAVA/CharacterResourceStore.java"\n          cp patches/0.080/RecoveryPolicyEngine.java "$JAVA/RecoveryPolicyEngine.java"\n          cp patches/0.080/RecoveryPolicyResourceTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyResourceTest.java
           cp database/migrations/003_character_combat_resources.sql "$APP/assets/migrations/003_character_combat_resources.sql"
           python3 tools/apply_character_resources_080.py
           grep -q 'REVIVAL_COST = 30' "$JAVA/WillpowerRecoveryPolicy.java"
@@ -399,7 +399,7 @@ jobs:
       - name: Validate character resource policy tests
         run: |
           test -s _build_source/android-app/app/src/main/java/com/wvdpocket/CharacterResourceStore.java
-          test -s _build_source/android-app/app/src/test/java/com/wvdpocket/WillpowerRecoveryPolicyTest.java
+          test -s _build_source/android-app/app/src/test/java/com/wvdpocket/WillpowerRecoveryPolicyTest.java\n          test -s _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyResourceTest.java
 
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
