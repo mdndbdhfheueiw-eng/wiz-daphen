@@ -147,33 +147,23 @@ jobs:
           cp patches/0.070/EmulatorRestartPolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EmulatorRestartPolicyTest.java
           cp patches/0.055/EquipmentFilterEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/EquipmentFilterEngineTest.java
           sed -i "s/versionCode 50/versionCode 72/; s/versionName '0.049'/versionName '0.074'/" _build_source/android-app/app/build.gradle
-          printf "
-dependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }
-" >> _build_source/android-app/app/build.gradle
-          printf "dependencies { implementation 'org.jsoup:jsoup:1.18.3' }
-" >> _build_source/android-app/app/build.gradle
+          printf "\ndependencies { implementation 'com.google.mlkit:text-recognition-chinese:16.0.1' }\n" >> _build_source/android-app/app/build.gradle
+          printf "dependencies { implementation 'org.jsoup:jsoup:1.18.3' }\n" >> _build_source/android-app/app/build.gradle
           python3 - <<'PY'
           from pathlib import Path
           app = Path("_build_source/android-app/app/src/main")
           main = app / "java/com/wvdpocket/MainActivity.java"
           s = main.read_text()
-          s = s.replace("import android.provider.Settings;", "import android.provider.Settings;
-import android.media.projection.MediaProjectionManager;")
-          s = s.replace("public class MainActivity extends Activity {", "public class MainActivity extends Activity {
-    private static final int REQUEST_CAPTURE = 5201;")
+          s = s.replace("import android.provider.Settings;", "import android.provider.Settings;\nimport android.media.projection.MediaProjectionManager;")
+          s = s.replace("public class MainActivity extends Activity {", "public class MainActivity extends Activity {\n    private static final int REQUEST_CAPTURE = 5201;")
           needle_access = '        addButton(root, "开启界面识别权限设置", v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));'
-          s = s.replace(needle_access, needle_access + '
-        addButton(root, "选择游戏截图并进行中文 OCR", v -> startActivity(new Intent(this, ChineseOcrActivity.class)));')
+          s = s.replace(needle_access, needle_access + '\n        addButton(root, "选择游戏截图并进行中文 OCR", v -> startActivity(new Intent(this, ChineseOcrActivity.class)));')
           s = s.replace(needle_access, '')
           needle_ocr = '        addButton(root, "选择游戏截图并进行中文 OCR", v -> startActivity(new Intent(this, ChineseOcrActivity.class)));'
-          s = s.replace(needle_ocr, needle_ocr + '
-        addButton(root, "启动实时游戏画面识别（需系统授权）", v -> { MediaProjectionManager m = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE); startActivityForResult(m.createScreenCaptureIntent(), REQUEST_CAPTURE); });
-        addButton(root, "停止实时画面识别", v -> stopService(new Intent(this, ScreenCaptureService.class)));')
-          s = s.replace(needle_ocr, needle_ocr + '
-        addButton(root, "战斗规则配置", v -> startActivity(new Intent(this, CombatRuleEditorActivity.class)));')
+          s = s.replace(needle_ocr, needle_ocr + '\n        addButton(root, "启动实时游戏画面识别（需系统授权）", v -> { MediaProjectionManager m = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE); startActivityForResult(m.createScreenCaptureIntent(), REQUEST_CAPTURE); });\n        addButton(root, "停止实时画面识别", v -> stopService(new Intent(this, ScreenCaptureService.class)));')
+          s = s.replace(needle_ocr, needle_ocr + '\n        addButton(root, "战斗规则配置", v -> startActivity(new Intent(this, CombatRuleEditorActivity.class)));')
           needle_rule = '        addButton(root, "战斗规则配置", v -> startActivity(new Intent(this, CombatRuleEditorActivity.class)));'
-          s = s.replace(needle_rule, needle_rule + '
-        addButton(root, "Wiki 图鉴 / 装备词条数据库", v -> startActivity(new Intent(this, WikiCatalogActivity.class)));')
+          s = s.replace(needle_rule, needle_rule + '\n        addButton(root, "Wiki 图鉴 / 装备词条数据库", v -> startActivity(new Intent(this, WikiCatalogActivity.class)));')
           handler = '''    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
                   super.onActivityResult(requestCode, resultCode, data);
                   if (requestCode == REQUEST_CAPTURE && resultCode == RESULT_OK && data != null) {
@@ -187,8 +177,7 @@ import android.media.projection.MediaProjectionManager;")
           s = s.replace("    @Override protected void onResume()", handler + "    @Override protected void onResume()")
           s = s.replace("0.049", "0.067")
           needle_wiki = '        addButton(root, "Wiki 图鉴 / 装备词条数据库", v -> startActivity(new Intent(this, WikiCatalogActivity.class)));'
-          s = s.replace(needle_wiki, needle_wiki + '
-        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));')
+          s = s.replace(needle_wiki, needle_wiki + '\n        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));')
           anchor = '        addButton(root, "离线学习 / 策略候选审核", v -> startActivity(new Intent(this, OfflineLearningActivity.class)));'
           s = s.replace(anchor, anchor + chr(10) + '        addButton(root, "指定道具刷取目标（规划）", v -> startActivity(new Intent(this, FarmPlanActivity.class)));')
           farm_anchor = '        addButton(root, "指定道具刷取目标（规划）", v -> startActivity(new Intent(this, FarmPlanActivity.class)));'
@@ -199,13 +188,9 @@ import android.media.projection.MediaProjectionManager;")
           manifest = app / "AndroidManifest.xml"
           m = manifest.read_text()
           m = m.replace('<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
-                        '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />')
+                        '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />')
           m = m.replace('<service android:name=".FloatingPanelService"',
-                        '<service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
-        <service android:name=".FloatingPanelService"')
+                        '<service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n        <service android:name=".FloatingPanelService"')
           manifest.write_text(m)
           import xml.etree.ElementTree as ET
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
@@ -224,8 +209,7 @@ import android.media.projection.MediaProjectionManager;")
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           main = app / "java/com/wvdpocket/MainActivity.java"
           main_text = main.read_text()
-          main_text = "
-".join(line for line in main_text.splitlines() if "ACTION_ACCESSIBILITY_SETTINGS" not in line)
+          main_text = "\n".join(line for line in main_text.splitlines() if "ACTION_ACCESSIBILITY_SETTINGS" not in line)
           main.write_text(main_text)
           tree = ET.parse(manifest)
           app_node = tree.getroot().find("application")
@@ -237,29 +221,7 @@ import android.media.projection.MediaProjectionManager;")
           ET.parse(manifest)
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionName '0.049'", "versionName '0.074'").replace("versionCode 66", "versionCode 72")
-          v += '
-test -f "$APP/app/src/main/java/com/wvdpocket/ObservationDashboardActivity.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/TaskCatalogActivity.java"
-test -f "$APP/app/src/main/assets/quest.json"
-grep -q "原版 WVD 任务目录" "$APP/app/src/main/java/com/wvdpocket/TaskCatalogActivity.java"
-grep -q "实机观测数据" "$APP/app/src/main/java/com/wvdpocket/ObservationDashboardActivity.java"
-grep -q "persist OCR observations regardless" "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"
-grep -q "BIND_ACCESSIBILITY_SERVICE" "$APP/app/src/main/AndroidManifest.xml"
-test -f "$APP/app/src/main/java/com/wvdpocket/EquipmentTargetActivity.java"
-grep -q "equipment_filters" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"
-grep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"
-grep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"
-grep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"
-'
+          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/ObservationDashboardActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/TaskCatalogActivity.java"\ntest -f "$APP/app/src/main/assets/quest.json"\ngrep -q "原版 WVD 任务目录" "$APP/app/src/main/java/com/wvdpocket/TaskCatalogActivity.java"\ngrep -q "实机观测数据" "$APP/app/src/main/java/com/wvdpocket/ObservationDashboardActivity.java"\ngrep -q "persist OCR observations regardless" "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ngrep -q "BIND_ACCESSIBILITY_SERVICE" "$APP/app/src/main/AndroidManifest.xml"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentTargetActivity.java"\ngrep -q "equipment_filters" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanActivity.java"\ngrep -q "farm_targets" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ChineseOcrActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/ScreenCaptureService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/CombatRuleEditorActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogActivity.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogSync.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/WikiCatalogStore.java"\ngrep -q "FOREGROUND_SERVICE_MEDIA_PROJECTION" "$APP/app/src/main/AndroidManifest.xml"\ngrep -q "wiki_entries" "$APP/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/FarmPlanEngine.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"\n'
           validator.write_text(v)
           PY
       - name: Install 0.073 accessibility bridge with non-interference safeguards
@@ -306,14 +268,7 @@ test -f "$APP/app/src/main/java/com/wvdpocket/EquipmentFilterEngine.java"
           gradle.write_text(g)
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionCode 72", "versionCode 74").replace("versionName '0.073'", "versionName '0.074'")
-          v += '
-test -f "$APP/app/src/main/java/com/wvdpocket/WvdAccessibilityService.java"
-test -f "$APP/app/src/main/java/com/wvdpocket/AccessibilityInputPolicy.java"
-test -f "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"
-grep -q "feedbackVisual" "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"
-grep -q "canRetrieveWindowContent=\\"false\\"" "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"
-grep -q "BIND_ACCESSIBILITY_SERVICE" "$APP/app/src/main/AndroidManifest.xml"
-'
+          v += '\ntest -f "$APP/app/src/main/java/com/wvdpocket/WvdAccessibilityService.java"\ntest -f "$APP/app/src/main/java/com/wvdpocket/AccessibilityInputPolicy.java"\ntest -f "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"\ngrep -q "feedbackVisual" "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"\ngrep -q "canRetrieveWindowContent=\\"false\\"" "$APP/app/src/main/res/xml/wvd_accessibility_service.xml"\ngrep -q "BIND_ACCESSIBILITY_SERVICE" "$APP/app/src/main/AndroidManifest.xml"\n'
           validator.write_text(v)
           PY
           grep -q 'feedbackVisual' "$APP/res/xml/wvd_accessibility_service.xml"
