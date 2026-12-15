@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.082 APK
+name: Build WVD Pocket 0.084 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -39,11 +39,14 @@ on:
       - 'patches/0.081/**'
       - 'patches/0.082/**'
       - 'patches/0.083/**'
+      - 'patches/0.084/**'
       - 'tools/apply_resource_ocr_081.py'
       - 'tools/apply_resource_ocr_082.py'
       - 'tools/apply_development_journal_083.py'
+      - 'tools/apply_task_parser_084.py'
       - 'docs/COMBAT_RESOURCE_OCR_0.081.md'
       - 'docs/COMBAT_RESOURCE_OCR_0.082.md'
+      - 'docs/UPSTREAM_TASK_PARSER_0.084.md'
       - 'database/migrations/003_character_combat_resources.sql'
       - 'database/migrations/004_development_journal.sql'
       - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
@@ -444,6 +447,17 @@ jobs:
           grep -q 'CREATE TABLE IF NOT EXISTS development_journal' "$APP/assets/migrations/004_development_journal.sql"
           grep -q 'versionCode 83' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.083'" _build_source/android-app/app/build.gradle
+      - name: Install typed upstream task parser 0.084
+        run: |
+          python3 tools/apply_task_parser_084.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.UpstreamTaskDefinitionTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          grep -q 'UpstreamTaskDefinition.parseTask' "$APP/java/com/wvdpocket/TaskCatalogActivity.java"
+          grep -q 'PARSED_NOT_EXECUTABLE' "$APP/java/com/wvdpocket/UpstreamTaskDefinition.java"
+          grep -q 'versionCode 84' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.084'" _build_source/android-app/app/build.gradle
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
@@ -502,17 +516,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='83' versionName='0.083'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='84' versionName='0.084'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.083.apk
-          sha256sum artifacts/WVDPocket-debug-0.083.apk | tee artifacts/WVDPocket-debug-0.083.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.084.apk
+          sha256sum artifacts/WVDPocket-debug-0.084.apk | tee artifacts/WVDPocket-debug-0.084.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.083
-          path: artifacts/WVDPocket-debug-0.083.apk*
+          name: WVDPocket-debug-0.084
+          path: artifacts/WVDPocket-debug-0.084.apk*
           retention-days: 30
