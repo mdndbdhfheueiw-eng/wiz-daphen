@@ -9,7 +9,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-/** Local evidence store. Simulated, device, and live-game evidence remain separate. */
+/** Local evidence store. Simulated, device, and live-game evidence remain separate. Schema is migrated from the checked-in SQL asset. */
 public final class RuntimeMemoryStore extends SQLiteOpenHelper {
     private static final String DB_NAME = "wvd-pocket-runtime.db";
     private static final int DB_VERSION = 2;
