@@ -373,7 +373,7 @@ jobs:
           service = Path("_build_source/android-app/app/src/main/java/com/wvdpocket/ScreenCaptureService.java")
           s = service.read_text()
           s = s.replace('    private final CaptureSessionGuard captureGuard = new CaptureSessionGuard();',
-                        '    private final CaptureSessionGuard captureGuard = new CaptureSessionGuard();\\n    private String runtimeSessionId;')
+                        '    private final CaptureSessionGuard captureGuard = new CaptureSessionGuard();\n    private String runtimeSessionId;')
           s = s.replace('            if (projection == null) { stopSelf(startId); return START_NOT_STICKY; }',
                         '''            if (projection == null) { stopSelf(startId); return START_NOT_STICKY; }
             RuntimeMemoryStore memory = new RuntimeMemoryStore(this);
