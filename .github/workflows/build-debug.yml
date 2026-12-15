@@ -29,6 +29,7 @@ on:
       - 'patches/0.071/**'
       - 'patches/0.072/**'
       - 'patches/0.073/**'
+      - 'patches/0.074/**'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -116,6 +117,8 @@ jobs:
           cp patches/0.071/quest.json _build_source/android-app/app/src/main/assets/quest.json
           cp patches/0.072/ScreenCaptureService.java "$APP/ScreenCaptureService.java"
           cp patches/0.073/ObservationDashboardActivity.java "$APP/ObservationDashboardActivity.java"
+          cp patches/0.074/BackgroundTaskGate.java "$APP/BackgroundTaskGate.java"
+          cp patches/0.074/BackgroundTaskGateTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/BackgroundTaskGateTest.java
           cp patches/0.057/RelicBrewFarmEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewFarmEngineTest.java
           cp patches/0.057/RelicBrewUsePolicyTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RelicBrewUsePolicyTest.java
           cp patches/0.056/RecoveryPolicyEngineTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyEngineTest.java
@@ -284,6 +287,12 @@ jobs:
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/AutoTaskEngine.java
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/AutoTaskEngineTest.java
           grep -q 'BLOCK_FORBIDDEN_ACTION' _build_source/android-app/app/src/main/java/com/wvdpocket/AutoTaskEngine.java
+      - name: Validate overlay-aware background task gate
+        run: |
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/BackgroundTaskGate.java
+          test -f _build_source/android-app/app/src/test/java/com/wvdpocket/BackgroundTaskGateTest.java
+          grep -q 'gameIsForeground' _build_source/android-app/app/src/main/java/com/wvdpocket/BackgroundTaskGate.java
+          grep -q 'ALLOW_VERIFIED_STEP' _build_source/android-app/app/src/main/java/com/wvdpocket/BackgroundTaskGate.java
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
