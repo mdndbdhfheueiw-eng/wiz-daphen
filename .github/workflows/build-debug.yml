@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.078 APK
+name: Build WVD Pocket 0.080 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -35,6 +35,10 @@ on:
       - 'patches/0.077/**'
       - 'patches/0.078/**'
       - 'patches/0.079/**'
+      - 'patches/0.080/**'
+      - 'database/migrations/003_character_combat_resources.sql'
+      - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
+      - 'tools/apply_character_resources_080.py'
       - 'database/migrations/002_runtime_memory.sql'
       - 'docs/RUNTIME_MEMORY_ARCHITECTURE.md'
       - 'tools/apply_runtime_memory_079.py'
@@ -377,6 +381,26 @@ jobs:
           grep -q 'versionCode 79' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.079'" _build_source/android-app/app/build.gradle
 
+      - name: Install character resource logic and SQLite schema v3 (0.080)
+        run: |
+          APP=_build_source/android-app/app/src/main
+          JAVA="$APP/java/com/wvdpocket"
+          cp patches/0.080/RuntimeMemoryStore.java "$JAVA/RuntimeMemoryStore.java"
+          cp patches/0.080/WillpowerRecoveryPolicy.java "$JAVA/WillpowerRecoveryPolicy.java"
+          cp patches/0.080/CharacterResourceStore.java "$JAVA/CharacterResourceStore.java"
+          cp database/migrations/003_character_combat_resources.sql "$APP/assets/migrations/003_character_combat_resources.sql"
+          python3 tools/apply_character_resources_080.py
+          grep -q 'REVIVAL_COST = 30' "$JAVA/WillpowerRecoveryPolicy.java"
+          grep -q 'WILLPOWER_INTERVAL_MS = 6L \* 60L \* 1000L' "$JAVA/WillpowerRecoveryPolicy.java"
+          grep -q 'REIGNITE_INTERVAL_MS = 2L \* 60L \* 60L \* 1000L' "$JAVA/WillpowerRecoveryPolicy.java"
+          grep -q 'UNIQUE' database/migrations/003_character_combat_resources.sql || grep -q 'event_id TEXT PRIMARY KEY' database/migrations/003_character_combat_resources.sql
+          grep -q 'versionCode 80' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.080'" _build_source/android-app/app/build.gradle
+      - name: Validate character resource policy tests
+        run: |
+          test -s _build_source/android-app/app/src/main/java/com/wvdpocket/CharacterResourceStore.java
+          test -s _build_source/android-app/app/src/test/java/com/wvdpocket/WillpowerRecoveryPolicyTest.java
+
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
@@ -435,14 +459,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='78' versionName='0.078'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='80' versionName='0.080'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.078.apk
-          sha256sum artifacts/WVDPocket-debug-0.078.apk | tee artifacts/WVDPocket-debug-0.078.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.080.apk
+          sha256sum artifacts/WVDPocket-debug-0.080.apk | tee artifacts/WVDPocket-debug-0.078.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
