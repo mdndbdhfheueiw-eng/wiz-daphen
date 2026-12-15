@@ -50,7 +50,7 @@ public final class CharacterResourceStore {
             if (eventExists(sql, revivalEventId)) { sql.setTransactionSuccessful(); return RevivalResult.ALREADY_RECORDED; }
             Snapshot s = refreshInside(sql, characterId, now);
             if (s == null) return RevivalResult.CHARACTER_NOT_INITIALIZED;
-            if (!WillpowerRecoveryPolicy.canRevive(s.willpower)) return RevivalResult.INSUFFICIENT_WILLPOWER;
+            if (!WillpowerRecoveryPolicy.canRevive(s.willpower)) { sql.setTransactionSuccessful(); return RevivalResult.INSUFFICIENT_WILLPOWER; }
             int balance = s.willpower - WillpowerRecoveryPolicy.REVIVAL_COST;
             ContentValues v = new ContentValues(); v.put("willpower_current", balance); v.put("updated_at", now);
             sql.update("character_resources", v, "character_id=?", new String[]{characterId});
@@ -66,7 +66,7 @@ public final class CharacterResourceStore {
             if (eventExists(sql, spendEventId)) { sql.setTransactionSuccessful(); return FlameResult.ALREADY_RECORDED; }
             Snapshot s = refreshInside(sql, characterId, now);
             if (s == null) return FlameResult.CHARACTER_NOT_INITIALIZED;
-            if (s.reignite <= 0) return FlameResult.NO_CHARGES;
+            if (s.reignite <= 0) { sql.setTransactionSuccessful(); return FlameResult.NO_CHARGES; }
             int balance = s.reignite - 1;
             ContentValues v = new ContentValues(); v.put("reignite_current", balance);
             // When full, spending starts a fresh two-hour recharge interval.
@@ -109,7 +109,7 @@ public final class CharacterResourceStore {
     private void ledger(SQLiteDatabase sql, String eventId, String characterId, String type, String key, int delta, int balance, long now, String source) {
         ContentValues v = new ContentValues(); v.put("event_id", eventId); v.put("character_id", characterId);
         v.put("event_type", type); v.put("resource_key", key); v.put("delta", delta); v.put("balance_after", balance);
-        v.put("occurred_at", now); v.put("source", source); v.put("validation_status", "UNVERIFIED");
+        v.put("occurred_at", now); v.put("source", source); v.put("validation_status", source.startsWith("CONFIRMED") ? "CONFIRMED" : "UNVERIFIED");
         sql.insertOrThrow("resource_event_ledger", null, v);
     }
 
