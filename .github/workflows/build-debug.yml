@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.081 APK
+name: Build WVD Pocket 0.082 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -37,8 +37,11 @@ on:
       - 'patches/0.079/**'
       - 'patches/0.080/**'
       - 'patches/0.081/**'
+      - 'patches/0.082/**'
       - 'tools/apply_resource_ocr_081.py'
+      - 'tools/apply_resource_ocr_082.py'
       - 'docs/COMBAT_RESOURCE_OCR_0.081.md'
+      - 'docs/COMBAT_RESOURCE_OCR_0.082.md'
       - 'database/migrations/003_character_combat_resources.sql'
       - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
       - 'tools/apply_character_resources_080.py'
@@ -418,6 +421,16 @@ jobs:
           grep -q 'versionCode 81' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.081'" _build_source/android-app/app/build.gradle
           grep -q 'CombatResourceTextParser.parse(raw)' _build_source/android-app/app/src/main/java/com/wvdpocket/ScreenCaptureService.java
+      - name: Harden combat-resource OCR conflict handling 0.082
+        run: |
+          python3 tools/apply_resource_ocr_082.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.CombatResourceTextParserTest
+          cd ../..
+          grep -q 'versionCode 82' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.082'" _build_source/android-app/app/build.gradle
+          grep -q 'willpowerInvalid' _build_source/android-app/app/src/main/java/com/wvdpocket/CombatResourceTextParser.java
+          grep -q 'cap != 3' _build_source/android-app/app/src/main/java/com/wvdpocket/CombatResourceTextParser.java
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
@@ -476,14 +489,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='81' versionName='0.081'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='82' versionName='0.082'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.081.apk
-          sha256sum artifacts/WVDPocket-debug-0.081.apk | tee artifacts/WVDPocket-debug-0.081.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.082.apk
+          sha256sum artifacts/WVDPocket-debug-0.082.apk | tee artifacts/WVDPocket-debug-0.081.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
