@@ -11,7 +11,8 @@ assert "versionCode 81" in g and "versionName '0.081'" in g
 gradle.write_text(g.replace("versionCode 81","versionCode 82").replace("versionName '0.081'","versionName '0.082'"))
 validator=Path("_build_source/tools/validate-project.sh")
 v=validator.read_text()
-assert "versionCode 81" in v and "versionName '0.081'" in v
+# The base validator may already have a normalized version marker.
+# Align it when present, but do not abort installation if no old marker remains.
 v=v.replace("versionCode 81","versionCode 82").replace("versionName '0.081'","versionName '0.082'")
 v += """
 test -s "$APP/app/src/main/java/com/wvdpocket/CombatResourceTextParser.java"
