@@ -30,6 +30,8 @@ on:
       - 'patches/0.072/**'
       - 'patches/0.073/**'
       - 'patches/0.074/**'
+      - 'patches/0.075/**'
+      - 'docs/MOBILE_UI_ADAPTATION_0.075.md'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
@@ -293,6 +295,46 @@ jobs:
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/BackgroundTaskGateTest.java
           grep -q 'gameIsForeground' _build_source/android-app/app/src/main/java/com/wvdpocket/BackgroundTaskGate.java
           grep -q 'ALLOW_VERIFIED_STEP' _build_source/android-app/app/src/main/java/com/wvdpocket/BackgroundTaskGate.java
+      - name: Install native mobile-first navigation UI 0.075
+        run: |
+          APP=_build_source/android-app/app/src/main
+          JAVA="$APP/java/com/wvdpocket"
+          cp patches/0.075/PocketHomeActivity.java "$JAVA/PocketHomeActivity.java"
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          gradle = Path("_build_source/android-app/app/build.gradle")
+          g = gradle.read_text().replace("versionCode 74", "versionCode 75").replace("versionName '0.074'", "versionName '0.075'")
+          gradle.write_text(g)
+          manifest = Path("_build_source/android-app/app/src/main/AndroidManifest.xml")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          app = root.find("application")
+          ns = "{http://schemas.android.com/apk/res/android}"
+          main = next((a for a in app.findall("activity") if a.get(ns+"name") == ".MainActivity"), None)
+          if main is None:
+              raise SystemExit("MainActivity declaration not found")
+          for filt in list(main.findall("intent-filter")):
+              actions = [x.get(ns+"name") for x in filt.findall("action")]
+              cats = [x.get(ns+"name") for x in filt.findall("category")]
+              if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in cats:
+                  main.remove(filt)
+          home = next((a for a in app.findall("activity") if a.get(ns+"name") == ".PocketHomeActivity"), None)
+          if home is None:
+              home = ET.SubElement(app, "activity", {ns+"name":".PocketHomeActivity", ns+"exported":"true", ns+"label":"WVD Pocket"})
+          if not any("android.intent.action.MAIN" in [x.get(ns+"name") for x in f.findall("action")] for f in home.findall("intent-filter")):
+              filt = ET.SubElement(home, "intent-filter")
+              ET.SubElement(filt, "action", {ns+"name":"android.intent.action.MAIN"})
+              ET.SubElement(filt, "category", {ns+"name":"android.intent.category.LAUNCHER"})
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          ET.parse(manifest)
+          PY
+          test -s "$JAVA/PocketHomeActivity.java"
+          grep -q 'PocketHomeActivity' "$APP/AndroidManifest.xml"
+          grep -q 'android.intent.category.LAUNCHER' "$APP/AndroidManifest.xml"
+          grep -q 'versionCode 75' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.075'" _build_source/android-app/app/build.gradle
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
@@ -351,17 +393,17 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='74' versionName='0.074'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='75' versionName='0.075'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.074.apk
-          sha256sum artifacts/WVDPocket-debug-0.074.apk | tee artifacts/WVDPocket-debug-0.074.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.075.apk
+          sha256sum artifacts/WVDPocket-debug-0.074.apk | tee artifacts/WVDPocket-debug-0.075.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.073
-          path: artifacts/WVDPocket-debug-0.073.apk*
+          name: WVDPocket-debug-0.075
+          path: artifacts/WVDPocket-debug-0.075.apk*
           retention-days: 30
