@@ -315,7 +315,7 @@ jobs:
           # Keep the project validator aligned with the version being assembled.
           validator = Path("_build_source/tools/validate-project.sh")
           v = validator.read_text().replace("versionName '0.074'", "versionName '0.077'")
-          v = "\\n".join(line for line in v.splitlines() if "persist OCR observations regardless" not in line) + "\\n"
+          v = "\n".join(line for line in v.splitlines() if "persist OCR observations regardless" not in line) + "\n"
           validator.write_text(v)
           manifest = Path("_build_source/android-app/app/src/main/AndroidManifest.xml")
           ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
