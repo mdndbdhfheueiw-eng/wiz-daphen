@@ -301,7 +301,7 @@ jobs:
         run: |
           APP=_build_source/android-app/app/src/main
           JAVA="$APP/java/com/wvdpocket"
-          cp patches/0.075/PocketHomeActivity.java "$JAVA/PocketHomeActivity.java"
+          cp patches/0.077/PocketHomeActivity.java "$JAVA/PocketHomeActivity.java"
           cp patches/0.076/GameStateParser.java "$JAVA/GameStateParser.java"
           cp patches/0.076/GameStateParserTest.java _build_source/android-app/app/src/test/java/com/wvdpocket/GameStateParserTest.java
           cp patches/0.077/ScreenCaptureService.java "$JAVA/ScreenCaptureService.java"
@@ -348,6 +348,9 @@ jobs:
           test -s "$JAVA/ScreenCaptureService.java"
           test -s "$JAVA/ObservationDashboardActivity.java"
           grep -q 'last_live_ocr_at' "$JAVA/ScreenCaptureService.java"
+          grep -q 'ALREADY_ACTIVE' "$JAVA/ScreenCaptureService.java"
+          grep -q '无需重复授权' "$JAVA/PocketHomeActivity.java"
+          grep -q 'stopCapture' "$JAVA/PocketHomeActivity.java"
           grep -q '最近成功识别' "$JAVA/ObservationDashboardActivity.java"
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
