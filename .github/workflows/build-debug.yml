@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.080 APK
+name: Build WVD Pocket 0.081 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -36,6 +36,9 @@ on:
       - 'patches/0.078/**'
       - 'patches/0.079/**'
       - 'patches/0.080/**'
+      - 'patches/0.081/**'
+      - 'tools/apply_resource_ocr_081.py'
+      - 'docs/COMBAT_RESOURCE_OCR_0.081.md'
       - 'database/migrations/003_character_combat_resources.sql'
       - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
       - 'tools/apply_character_resources_080.py'
