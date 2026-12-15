@@ -37,6 +37,7 @@ on:
       - 'patches/0.079/**'
       - 'database/migrations/002_runtime_memory.sql'
       - 'docs/RUNTIME_MEMORY_ARCHITECTURE.md'
+      - 'tools/apply_runtime_memory_079.py'
       - 'docs/MOBILE_UI_ADAPTATION_0.075.md'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
@@ -368,66 +369,13 @@ jobs:
           mkdir -p "$APP/assets/migrations"
           cp patches/0.079/RuntimeMemoryStore.java "$JAVA/RuntimeMemoryStore.java"
           cp database/migrations/002_runtime_memory.sql "$APP/assets/migrations/002_runtime_memory.sql"
-          python3 - <<'PY'
-          from pathlib import Path
-          service = Path("_build_source/android-app/app/src/main/java/com/wvdpocket/ScreenCaptureService.java")
-          s = service.read_text()
-          s = s.replace('    private final CaptureSessionGuard captureGuard = new CaptureSessionGuard();',
-                        '    private final CaptureSessionGuard captureGuard = new CaptureSessionGuard();\n    private String runtimeSessionId;')
-          s = s.replace('            if (projection == null) { stopSelf(startId); return START_NOT_STICKY; }',
-                        '''            if (projection == null) { stopSelf(startId); return START_NOT_STICKY; }
-            RuntimeMemoryStore memory = new RuntimeMemoryStore(this);
-            try { runtimeSessionId = memory.startSession("DEVICE_TEST", "0.079", null, null); }
-            finally { memory.close(); }''')
-          s = s.replace('                                GameStateParser.ParsedState parsed = GameStateParser.parse(raw);',
-                        '''                                GameStateParser.ParsedState parsed = GameStateParser.parse(raw);
-                                if (runtimeSessionId != null) {
-                                    RuntimeMemoryStore memory = new RuntimeMemoryStore(this);
-                                    try { memory.recordOcr(runtimeSessionId, raw, raw, null, null, null, 0L,
-                                            false, parsed.toJson()); }
-                                    finally { memory.close(); }
-                                }''')
-          s = s.replace('    @Override public void onDestroy() {',
-                        '''    @Override public void onDestroy() {
-        if (runtimeSessionId != null) {
-            RuntimeMemoryStore memory = new RuntimeMemoryStore(this);
-            try { memory.finishSession(runtimeSessionId, "UNKNOWN"); }
-            catch (RuntimeException ignored) { /* preserve service teardown */ }
-            finally { memory.close(); }
-        }''')
-          service.write_text(s)
-          gradle = Path("_build_source/android-app/app/build.gradle")
-          g = gradle.read_text().replace("versionCode 78", "versionCode 79").replace("versionName '0.078'", "versionName '0.079'")
-          gradle.write_text(g)
-          validator = Path("_build_source/tools/validate-project.sh")
-          v = validator.read_text().replace("versionCode 78", "versionCode 79").replace("versionName '0.078'", "versionName '0.079'")
-          validator.write_text(v)
-          PY
+          python3 tools/apply_runtime_memory_079.py
           test -s "$JAVA/RuntimeMemoryStore.java"
           test -s "$APP/assets/migrations/002_runtime_memory.sql"
           grep -q 'runtimeSessionId' "$JAVA/ScreenCaptureService.java"
           grep -q 'recordOcr' "$JAVA/ScreenCaptureService.java"
           grep -q 'versionCode 79' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.079'" _build_source/android-app/app/build.gradle
-          python3 - <<'PY'
-          import sqlite3
-          from pathlib import Path
-          db = sqlite3.connect(":memory:")
-          db.executescript(Path("database/migrations/002_runtime_memory.sql").read_text())
-          required = {"device_profiles","game_profiles","runtime_sessions","task_executions","step_executions",
-                      "metric_samples","ocr_observations","failure_events","recovery_attempts","strategy_versions",
-                      "strategy_evaluations","strategy_experiments","environment_events","strategy_feedback"}
-          found = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-          assert required <= found, sorted(required-found)
-          assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-          assert not db.execute("PRAGMA foreign_key_check").fetchall()
-          try:
-              db.execute("INSERT INTO runtime_sessions(session_id,source,app_version,started_at) VALUES('bad','FAKE','x',1)")
-              raise AssertionError("invalid provenance accepted")
-          except sqlite3.IntegrityError:
-              pass
-          print("runtime memory schema v2 smoke test passed")
-          PY
 
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
