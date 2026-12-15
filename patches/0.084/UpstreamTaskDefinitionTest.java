@@ -47,6 +47,26 @@ public class UpstreamTaskDefinitionTest {
         assertEquals(2, UpstreamTaskDefinition.parseCatalog(catalog).size());
     }
 
+    @Test public void parsesEveryImportedUpstreamTaskDefinition() throws Exception {
+        java.io.InputStream in = getClass().getClassLoader().getResourceAsStream("quest.json");
+        assertNotNull("upstream quest.json test fixture missing", in);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buffer = new byte[8192]; int n;
+        while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+        in.close();
+        JSONObject catalog = new JSONObject(new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
+        java.util.List<UpstreamTaskDefinition> parsed = UpstreamTaskDefinition.parseCatalog(catalog);
+        int targetCount = 0, routeCount = 0, callbackCount = 0;
+        for (UpstreamTaskDefinition d : parsed) {
+            targetCount += d.targets.size(); routeCount += d.route.size();
+            if (d.hasSpecialJunkCallback()) callbackCount++;
+            assertFalse("source task must not be executable from parsing alone", d.isExecutable());
+        }
+        assertEquals(62, parsed.size());
+        assertEquals(168, targetCount);
+        assertEquals(150, routeCount);
+        assertEquals(2, callbackCount);
+    }
     @Test public void rejectsUnsupportedTaskType() throws Exception {
         try {
             UpstreamTaskDefinition.parseTask("bad", new JSONObject().put("_TYPE", "unknown"));
