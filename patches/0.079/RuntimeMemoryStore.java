@@ -69,14 +69,15 @@ public final class RuntimeMemoryStore extends SQLiteOpenHelper {
     }
 
     public long recordOcr(String sessionId, String rawText, String normalizedText,
-                          String fieldKey, String fieldValue, Double confidence, long latencyMs,
+                          String fieldKey, String fieldValue, Double confidence, Long latencyMs,
                           boolean empty, String contextJson) {
         ContentValues v = new ContentValues();
         v.put("session_id", sessionId); v.put("observed_at", System.currentTimeMillis());
         v.put("language_hint", "zh-Hant/zh-Hans/ja"); v.put("raw_text", rawText);
         v.put("normalized_text", normalizedText); v.put("field_key", fieldKey); v.put("field_value", fieldValue);
         if (confidence != null) v.put("confidence", confidence);
-        v.put("latency_ms", latencyMs); v.put("is_empty", empty ? 1 : 0);
+        if (latencyMs != null) v.put("latency_ms", latencyMs);
+        v.put("is_empty", empty ? 1 : 0);
         v.put("validation_status", "UNVERIFIED"); v.put("context_json", contextJson);
         return getWritableDatabase().insert("ocr_observations", null, v);
     }
