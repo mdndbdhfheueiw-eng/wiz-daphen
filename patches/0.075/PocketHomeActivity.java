@@ -14,6 +14,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /**
  * Native mobile-first shell for WVD Pocket.
@@ -25,7 +26,6 @@ public final class PocketHomeActivity extends Activity {
     private LinearLayout root;
     private LinearLayout page;
     private TextView pageTitle;
-    private TextView status;
     private int activeTab = 0;
 
     @Override public void onCreate(Bundle state) {
@@ -138,7 +138,7 @@ public final class PocketHomeActivity extends Activity {
 
     private void launch(Class<?> target) {
         try { startActivity(new Intent(this, target)); }
-        catch (Exception e) { status.setText("页面暂不可用：" + target.getSimpleName()); }
+        catch (Exception e) { Toast.makeText(this, "页面暂不可用：" + target.getSimpleName(), Toast.LENGTH_SHORT).show(); }
     }
 
     private void showTab(int tab) {
