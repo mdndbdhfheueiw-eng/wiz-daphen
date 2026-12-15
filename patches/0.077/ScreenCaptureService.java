@@ -121,24 +121,21 @@ public class ScreenCaptureService extends Service {
                                 GameStateParser.ParsedState parsed = GameStateParser.parse(raw);
                                 live.putString("last_live_ocr_text", raw)
                                         .putString("last_live_game_state", parsed.toJson());
+                                LocalLearningDbHelper db = new LocalLearningDbHelper(this);
+                                try {
+                                    try {
+                                        org.json.JSONObject context = new org.json.JSONObject(parsed.toJson());
+                                        context.put("source", "MediaProjection");
+                                        context.put("confidenceKnown", false);
+                                        context.put("actionEligible", false);
+                                        db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, context.toString());
+                                    } catch (Exception invalidContext) {
+                                        db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0,
+                                                "{\\"source\\":\\"MediaProjection\\",\\"confidenceKnown\\":false,\\"actionEligible\\":false}");
+                                    }
+                                } finally { db.close(); }
                             }
                             live.apply();
-                            if (!raw.equals(lastText)) lastText = raw;
-                            // User explicitly started a MediaProjection observation session:
-                            // persist OCR observations regardless of the optional strategy-learning toggle.
-                            // Confidence remains 0.0/unknown until calibrated; never treat it as action-ready.
-                            LocalLearningDbHelper db = new LocalLearningDbHelper(this);
-                            try {
-                                try {
-                                    org.json.JSONObject context = new org.json.JSONObject(parsed.toJson());
-                                    context.put("source", "MediaProjection");
-                                    context.put("confidenceKnown", false);
-                                    context.put("actionEligible", false);
-                                    db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, context.toString());
-                                } catch (Exception invalidContext) {
-                                    db.recordObservation(true, "live_screen_chinese_ocr", raw, null, 0.0, "{\"source\":\"MediaProjection\",\"confidenceKnown\":false,\"actionEligible\":false}");
-                                }
-                            } finally { db.close(); }
                         }
                     })
                     .addOnCompleteListener(task -> bitmap.recycle());
