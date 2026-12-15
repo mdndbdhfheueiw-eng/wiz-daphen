@@ -10,7 +10,7 @@
 | Area | Evidence in Android repository | Status |
 |---|---|---|
 | Task catalogue | `patches/0.071/quest.json` is byte-for-byte identical to upstream `resources/quest/quest.json` | Imported |
-| Task coverage | 62 definitions, 168 target points, 48 `_EOT` route arrays, 2 special-junk callbacks | Data imported; not executable |
+| Task coverage | 62 definitions, 168 target points, 48 `_EOT` route arrays containing 150 route steps, 2 special-junk callbacks | Data imported; not executable |
 | Task UI | `TaskCatalogActivity` browses and stores selected task ID/name | Selection only |
 | Task parser | 0.084 adds typed parsing for task metadata, target points, route level/action/arguments and callback metadata | Parser implementation; CI pending |
 | Combat configuration | `CombatRuleStore`, `CombatRuleEditorActivity` | Local rule storage/editor; not a complete combat executor |
