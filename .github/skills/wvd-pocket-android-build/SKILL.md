@@ -36,3 +36,13 @@ Operate the Android build pipeline reproducibly and report only verifiable outco
 
 ## Required build report
 Record commit SHA, source archive SHA-256, JDK/Gradle/SDK versions, test summary, APK path/size/SHA-256, package/version metadata, and workflow run URL. If blocked, record the exact missing prerequisite.
+
+
+## Compact overlay and continuous recognition
+- The compact floating panel is a control surface; hiding/minimizing that panel must not stop the foreground capture/task service.
+- Keep game foreground as a hard requirement for touch dispatch. A truly background/minimized game may stop rendering or reject gestures; never claim background interaction works without device-specific evidence.
+- Use user-approved MediaProjection for screen frames and on-device Chinese OCR. The user must initiate capture and Android may show an ongoing foreground-service notification; use a low-importance, silent channel where platform policy permits, never suppress mandatory system disclosure.
+- Keep AccessibilityService enabled only as the separately authorized input adapter if gesture dispatch is required. Do not repeatedly open Settings or show tutorial prompts during normal operation. Explain the one-time system authorization clearly.
+- Feed frame freshness, projection validity, game foreground state, OCR confidence and recognized game state into BackgroundTaskGate. Stale frames, revoked capture, screen lock or game leaving foreground => PAUSE. Low-confidence OCR => OBSERVE_ONLY.
+- Overlay visibility/size/edge docking must not itself pause recognition.
+- Recognition observations may continue while the control panel is hidden; actions require verified state and a separate permitted input adapter plus post-action screen evidence.
