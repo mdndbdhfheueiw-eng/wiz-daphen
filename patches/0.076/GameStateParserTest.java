@@ -1,6 +1,7 @@
 package com.wvdpocket;
 
 import org.junit.Test;
+import org.json.JSONObject;
 import static org.junit.Assert.*;
 
 public class GameStateParserTest {
@@ -36,9 +37,11 @@ public class GameStateParserTest {
         GameStateParser.ParsedState s=GameStateParser.parse("敌人出现");
         assertFalse(s.hp.known); assertFalse(s.sp.known); assertFalse(s.mp.known);
     }
-    @Test public void confidenceAndActionEligibilityStayFailClosed() {
+    @Test public void confidenceAndActionEligibilityStayFailClosed() throws Exception {
         GameStateParser.ParsedState s=GameStateParser.parse("HP 100/100");
         assertEquals(0.0,s.confidence,0.0); assertFalse(s.actionEligible);
-        assertTrue(s.toJson().contains("\"confidenceKnown\":false"));
+        JSONObject json = new JSONObject(s.toJson());
+        assertFalse(json.getBoolean("confidenceKnown"));
+        assertFalse(json.getBoolean("actionEligible"));
     }
 }
