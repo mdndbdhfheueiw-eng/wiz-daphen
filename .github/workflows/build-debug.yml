@@ -406,6 +406,15 @@ jobs:
           test -s _build_source/android-app/app/src/test/java/com/wvdpocket/WillpowerRecoveryPolicyTest.java
           test -s _build_source/android-app/app/src/test/java/com/wvdpocket/RecoveryPolicyResourceTest.java
 
+      - name: Install live combat-resource OCR parser 0.081
+        run: |
+          python3 tools/apply_resource_ocr_081.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.CombatResourceTextParserTest
+          cd ../..
+          grep -q 'versionCode 81' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.081'" _build_source/android-app/app/build.gradle
+          grep -q 'CombatResourceTextParser.parse(raw)' _build_source/android-app/app/src/main/java/com/wvdpocket/ScreenCaptureService.java
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
@@ -464,14 +473,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='80' versionName='0.080'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='81' versionName='0.081'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.080.apk
-          sha256sum artifacts/WVDPocket-debug-0.080.apk | tee artifacts/WVDPocket-debug-0.080.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.081.apk
+          sha256sum artifacts/WVDPocket-debug-0.081.apk | tee artifacts/WVDPocket-debug-0.080.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
