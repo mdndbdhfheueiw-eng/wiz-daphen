@@ -10,7 +10,8 @@ tests.mkdir(parents=True, exist_ok=True)
 for name in ("RuntimeMemoryStore.java", "WillpowerRecoveryPolicy.java", "CharacterResourceStore.java", "RecoveryPolicyEngine.java"):
     (java / name).write_text(Path("patches/0.080/" + name).read_text())
 (assets / "003_character_combat_resources.sql").write_text(Path("database/migrations/003_character_combat_resources.sql").read_text())
-(tests / "WillpowerRecoveryPolicyTest.java").write_text(Path("patches/0.080/WillpowerRecoveryPolicyTest.java").read_text())\n(tests / "RecoveryPolicyResourceTest.java").write_text(Path("patches/0.080/RecoveryPolicyResourceTest.java").read_text())
+(tests / "WillpowerRecoveryPolicyTest.java").write_text(Path("patches/0.080/WillpowerRecoveryPolicyTest.java").read_text())
+(tests / "RecoveryPolicyResourceTest.java").write_text(Path("patches/0.080/RecoveryPolicyResourceTest.java").read_text())
 
 gradle = Path("_build_source/android-app/app/build.gradle")
 g = gradle.read_text()
