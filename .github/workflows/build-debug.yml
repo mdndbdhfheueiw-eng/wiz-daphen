@@ -29,6 +29,15 @@ on:
       - 'patches/0.071/**'
       - 'patches/0.072/**'
       - 'patches/0.073/**'
+      - 'patches/0.074/**'
+      - 'patches/0.075/**'
+      - 'patches/0.076/**'
+      - 'patches/0.077/**'
+      - 'patches/0.078/**'
+      - 'patches/0.079/**'
+      - 'database/migrations/002_runtime_memory.sql'
+      - 'docs/RUNTIME_MEMORY_ARCHITECTURE.md'
+      - 'tools/apply_runtime_memory_079.py'
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
