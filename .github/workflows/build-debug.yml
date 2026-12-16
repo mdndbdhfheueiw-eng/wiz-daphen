@@ -47,6 +47,7 @@ on:
       - 'patches/0.089/**'
       - 'patches/0.090/**'
       - 'patches/0.091/**'
+      - 'patches/0.091/UpstreamTargetInfoTest.java'
       - 'patches/0.092/**'
       - 'tools/apply_resource_ocr_081.py'
       - 'tools/apply_resource_ocr_082.py'
