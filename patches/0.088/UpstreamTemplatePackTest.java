@@ -20,6 +20,13 @@ public class UpstreamTemplatePackTest {
    .put("files",new JSONArray().put(new JSONObject().put("path","../secret.png").put("size_bytes",1).put("sha256",hash)));
   try{UpstreamTemplatePack.parse(root.toString());fail("path traversal must be rejected");}
   catch(java.io.IOException expected){assertTrue(expected.getMessage().contains("invalid template entry"));}
+  JSONObject duplicate=new JSONObject().put("source_commit","2b4ac9e3472fa969788914af7f439b68aed54f9c")
+   .put("image_count",2).put("total_bytes",2)
+   .put("files",new JSONArray()
+    .put(new JSONObject().put("path","common/chest.png").put("size_bytes",1).put("sha256",hash))
+    .put(new JSONObject().put("path","common/chest.png").put("size_bytes",1).put("sha256",hash)));
+  try{UpstreamTemplatePack.parse(duplicate.toString());fail("duplicate paths must be rejected");}
+  catch(java.io.IOException expected){assertTrue(expected.getMessage().contains("duplicate template path"));}
  }
  @Test public void rejectsNonPngAndIncorrectManifestTotals()throws Exception{
   JSONObject root=new JSONObject().put("source_commit","2b4ac9e3472fa969788914af7f439b68aed54f9c")
@@ -28,5 +35,11 @@ public class UpstreamTemplatePackTest {
     .put("sha256","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")));
   try{UpstreamTemplatePack.parse(root.toString());fail("unsupported image extension must be rejected");}
   catch(java.io.IOException expected){assertTrue(expected.getMessage().contains("invalid template entry"));}
+  JSONObject wrongTotals=new JSONObject().put("source_commit","2b4ac9e3472fa969788914af7f439b68aed54f9c")
+   .put("image_count",2).put("total_bytes",2)
+   .put("files",new JSONArray().put(new JSONObject().put("path","common/chest.png").put("size_bytes",1)
+    .put("sha256","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")));
+  try{UpstreamTemplatePack.parse(wrongTotals.toString());fail("incorrect manifest totals must be rejected");}
+  catch(java.io.IOException expected){assertTrue(expected.getMessage().contains("totals do not match"));}
  }
 }
