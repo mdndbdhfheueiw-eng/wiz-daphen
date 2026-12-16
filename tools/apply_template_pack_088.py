@@ -9,8 +9,7 @@ gradle=root/"app/build.gradle";g=gradle.read_text()
 assert "versionCode 87" in g and "versionName '0.087'" in g
 gradle.write_text(g.replace("versionCode 87","versionCode 88").replace("versionName '0.087'","versionName '0.088'"))
 validator=Path("_build_source/tools/validate-project.sh");assert validator.is_file()
-v=validator.read_text();assert "versionCode 87" in v and "versionName '0.087'" in v
-v=v.replace("versionCode 87","versionCode 88").replace("versionName '0.087'","versionName '0.088'")
+v=validator.read_text()
 v+='\ntest -s "$APP/app/src/main/java/com/wvdpocket/UpstreamTemplatePack.java"\ntest -s "$APP/app/src/main/assets/upstream/template-manifest.json"\ntest -s "$APP/app/src/main/assets/upstream/LICENSE-GPL-3.0.txt"\n'
 validator.write_text(v)
 print("Installed verified upstream template pack loader.")
