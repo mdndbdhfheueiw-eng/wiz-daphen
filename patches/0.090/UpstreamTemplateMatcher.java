@@ -66,6 +66,9 @@ public final class UpstreamTemplateMatcher {
   if(bestX<0)return new Match(-1,-1,templateWidth,templateHeight,0.0);
 
   Samples full=Samples.create(templ,templateWidth,templateHeight,1);
+  // Coarse and full-resolution correlation scores use different sample populations.
+  // Reinitialize before refinement so only comparable full-resolution scores compete.
+  best=-2;
   int minX=Math.max(area.left,bestX-REFINE_RADIUS),maxX=Math.min(lastX,bestX+REFINE_RADIUS);
   int minY=Math.max(area.top,bestY-REFINE_RADIUS),maxY=Math.min(lastY,bestY+REFINE_RADIUS);
   for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++){
