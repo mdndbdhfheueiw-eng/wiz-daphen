@@ -51,6 +51,8 @@ public final class UpstreamTargetInfo {
    throw new ParseException("unsupported ROI string for "+target+": "+value);
   }
   if(isNull(rawRoi)){
+   if(detector==Detector.POSITION_CURSOR||detector==Detector.STAIR)
+    throw new ParseException("position/stair target requires a coordinate point: "+target);
    return new UpstreamTargetInfo(target,detector,RoiKind.NONE,null,null,new ArrayList<>(),swipes);
   }
   if(!(rawRoi instanceof JSONArray))throw new ParseException("unsupported ROI type for "+target);
