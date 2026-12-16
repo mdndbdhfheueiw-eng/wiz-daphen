@@ -2,7 +2,7 @@
 
 ## Revisions inspected
 - Upstream: https://github.com/arnold2957/wvd, branch master, inspected tree commit 2b4ac9e3472fa969788914af7f439b68aed54f9c.
-- Android port: https://github.com/mdndbdhfheueiw-eng/wiz-daphen, branch codex/android-build-skill-0.074. Latest inspected branch head: 741c0f43c983785428a7a77ae45b5d689f48ceb4.
+- Android port: https://github.com/mdndbdhfheueiw-eng/wiz-daphen, branch codex/android-build-skill-0.074. Latest inspected branch head: 6957d6bcc53a4ab2dba468b857c20a40a6ae8be3.
 - Upstream is a Python desktop/ADB automation application with OpenCV template matching/ROI checks, task route handling, map/chest/combat state logic, character skill selection and recovery flows.
 - Upstream tree inspection found 743 image assets under resources/images, including 84 character portrait templates under spellskill/char.
 
@@ -11,7 +11,9 @@
 |---|---|---|
 | Task data | quest.json is byte-identical to upstream; 62 definitions, 168 target points, 48 route arrays, 150 route steps, 2 callback metadata entries | Data is not equivalent to executable task logic |
 | Task parser 0.084 | Typed metadata/target/route parsing; CI run 49679112119 completed successfully | No task execution interpreter |
-| Route hint parser 0.085 | Parser compiled into `classes3.dex`; parser tests and full CI passed in run 49682119283 | Parsed hints remain non-dispatchable; no touch actions are sent |
+| Route hint parser 0.085 | Parser tests, APK build, package/version/signature/alignment checks passed; artifact ZIP 16945637890 contains APK | Parsed hints remain non-dispatchable; no touch actions are sent |
+| Typed route schema 0.086 | Source/test committed; CI run 49682794951 in progress | Optional route fields are classified/preserved; not executable |
+| Route transition planner 0.087 | Source/test committed; CI run 49682983954 queued | Ports StateEoT decision semantics only; no input dispatch or game verification |
 | Task UI | Catalog browse/select/store | Not connected to an execution engine |
 | Screen capture/OCR | MediaProjection + ML Kit Chinese OCR and conservative parsers | No calibrated vision confidence suitable to authorize actions |
 | Visual template matching | No upstream OpenCV template pack found in inspected Android repo or 0.085 APK | Character/floor/map/chest/battle/skill/target-arrow image recognition absent |
@@ -28,11 +30,22 @@
 - The run's parser test/build pipeline succeeded. A successful workflow is not proof of handset installation or game integration.
 - APK artifact download and binary/signature/hash verification must be recorded separately from the workflow conclusion.
 
-## 0.085 failure analysis and retry
-- Run 49680234642 failed at tools/apply_route_hint_parser_085.py while opening the project validator at the wrong path. The preceding 0.084 parser test succeeded; the 0.085 parser test also reported BUILD SUCCESSFUL before the script failed at the validator-path lookup.
-- No APK assembly or upload ran in that failed workflow.
-- The installer script now asserts the expected validator path and 0.084 baseline before rewriting it.
-- Retry run 49682119283 is in progress at the time of this update. No success is claimed until its job completes and the APK artifact is inspected.
+## 0.085 verified APK evidence
+- GitHub Actions run 49682119283 completed test/build/verification/upload successfully; artifact 16945637890 is named WVDPocket-debug-0.085.
+- Downloaded ZIP integrity passed and contains WVDPocket-debug-0.085.apk (47,273,442 bytes) plus checksum file.
+- Extracted APK SHA-256: 1e418f381c43554bff7e36d9809771e8abbd20bb626138f0f6678ec4d1f382af; it matches the checksum inside the ZIP.
+- This verifies a real APK artifact only. It does not prove phone installation or game-side execution.
+
+## 0.086 route schema work
+- Commit 7436c794c7795f650905d4d43104395a4ce0b68f adds a typed lossless view of optional _EOT fields: command hint, template reference, coordinate spec, or other.
+- The parser preserves original field order and unknown values. Template/destination identifiers are not interpreted as shell commands.
+- Test/build run 49682794951 is in progress. No 0.086 APK is claimed.
+
+## 0.087 route transition work
+- Commit 6957d6bcc53a4ab2dba468b857c20a40a6ae8be3 adds a deterministic planner based on upstream StateEoT semantics.
+- Inspection of upstream src/script.py lines 1884–1950 confirms the route state machine distinguishes town, worldmap, L1, L2 and the terminal dungeon marker. Town/world selects intoWorldMap; town/EOT selects EdgeOfTown; worldmap resolves a destination template; L1/L2 locate a dungeon entrance and then separately confirm GotoDung.
+- The planner requires verified fresh screen evidence (confidence >= 0.90, age <= 2500 ms), blocks stale/weak/mismatched evidence, and always reports mayDispatch=false.
+- Test/build run 49682983954 is queued. No 0.087 APK is claimed.
 
 ## Safety rules retained
 - Do not port upstream random enemy-grid clicking when target-arrow recognition fails. Pause/fall back to in-game auto battle unless a target is positively identified.
@@ -64,3 +77,18 @@ The project has a genuine Android APK CI pipeline, imported task data, a tested 
 - A recursive Android repository tree audit (210 tracked entries, not truncated) found zero PNG/JPG/WebP vision-template assets and no route executor, opcode interpreter, map/floor/chest recognizer, or combat executor classes. The accessibility service exists, but the audit still finds no connection from route steps to a verified input-and-postcondition loop.
 - Inspection of all 150 imported route rows shows the second field is a semantic route/location key (examples include `TradeWaterway`, `DH-R4`, `FFXI/GCN`, `IWO/IWO`), not a generic executable opcode. The optional third field is mixed: some rows contain legacy swipe text, others contain a destination/reference string or structured values. Therefore a safe swipe-text parser alone is not a complete route interpreter. Next parser work must type the route key and classify every extra argument without treating destination IDs as shell/input commands.
 - No Android phone installation, wireless ADB session, device-side SQLite readback, OurPlay/Google Play game session, or GitHub-to-phone database synchronization has been evidenced. SQLite migrations being packaged in an APK do not prove device database creation or synchronization.
+
+
+## Addendum — 2026-12-16, mobile port priority and route state semantics
+
+The active priority is to port the existing desktop WVD script to the Android APK before expanding unrelated features. Existing task data, combat/resource rules, OCR, farming, overlay and recovery features remain migration requirements, but are not to be described as operational until their Android runtime path is connected and tested.
+
+The route port must proceed from source semantics, not from copying PC emulator coordinates:
+1. Preserve each source route row and all optional values.
+2. Classify the current screen with fresh visual evidence.
+3. Select the route action for that observed level.
+4. Resolve destination/template references using Android-calibrated vision assets.
+5. Dispatch only through a permissioned Android input adapter.
+6. Capture a fresh frame and verify the expected postcondition before advancing the route cursor.
+
+Persistent record limitation remains: repository documentation and SQL migration sources are committed, but no physical phone-local project folder, phone SQLite readback, or GitHub↔device synchronization has been verified in this session.
