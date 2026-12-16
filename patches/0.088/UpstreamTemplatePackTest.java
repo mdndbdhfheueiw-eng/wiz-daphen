@@ -11,7 +11,7 @@ public class UpstreamTemplatePackTest {
   UpstreamTemplatePack pack=UpstreamTemplatePack.parse(new String(out.toByteArray(),java.nio.charset.StandardCharsets.UTF_8));
   assertEquals("2b4ac9e3472fa969788914af7f439b68aed54f9c",pack.getSourceCommit());
   assertEquals(743,pack.size());assertEquals(17642812L,pack.getTotalBytes());
-  assertNotNull(pack.get("common/chest.png"));assertNotNull(pack.get("common/spellskill/char/"));
+  assertNotNull(pack.get("common/chest.png"));assertNotNull(pack.get("common/spellskill/char/0 面具.png"));
  }
  @Test public void rejectsPathTraversalAndDuplicateEntries()throws Exception{
   String hash="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
