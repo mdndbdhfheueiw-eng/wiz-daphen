@@ -52,5 +52,7 @@ public class UpstreamTargetInfoTest {
   catch(UpstreamTargetInfo.ParseException expected){assertTrue(expected.getMessage().contains("unknown"));}
   try{UpstreamTargetInfo.from(target("chest",null,new JSONArray().put(new JSONArray().put(0).put(0).put(901).put(10))));fail("invalid ROI");}
   catch(UpstreamTargetInfo.ParseException expected){assertTrue(expected.getMessage().contains("outside"));}
+  try{UpstreamTargetInfo.from(target("position",null,null));fail("position without point");}
+  catch(UpstreamTargetInfo.ParseException expected){assertTrue(expected.getMessage().contains("requires a coordinate point"));}
  }
 }
