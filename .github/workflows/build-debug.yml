@@ -469,6 +469,7 @@ jobs:
           cd ../..
           APP=_build_source/android-app/app/src/main
           grep -q 'isDispatchable() { return false; }' "$APP/java/com/wvdpocket/UpstreamRouteHintParser.java"
+          grep -q 'getLegacyHint()' "$APP/java/com/wvdpocket/UpstreamTaskDefinition.java"
           grep -q 'versionCode 85' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.085'" _build_source/android-app/app/build.gradle
       - name: Validate project
