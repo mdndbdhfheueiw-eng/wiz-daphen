@@ -119,3 +119,11 @@ The 0.088 workflow also stages both APK and checksum under the exact 0.088 artif
 - Exact failing test: `UpstreamTemplatePackTest > parsesPinnedFullUpstreamManifest`, reported as `AssertionError at UpstreamTemplatePackTest.java:8`. The test manifest was being written to `app/src/main/src/test/resources` because the importer treated `app/src/main` as the module root.
 - Corrected `tools/import_upstream_templates_088.py` to write the fixture to `app/src/test/resources` (the Gradle test-resource path). Fix committed as 49ace6f256a41c75722dad0d7c91ed9055c0e9b4.
 - This is a source-level fix only. A new full CI run must pass the template-pack test, all prior migration tests, the viewport tests, APK verification and artifact integrity checks before 0.089 can be called built. No phone install or game runtime verification is implied.
+
+
+## Addendum — Android template matcher 0.090
+- Added `UpstreamTemplateMatcher`: grayscale normalized cross-correlation intended to reproduce the upstream `cv2.TM_CCOEFF_NORMED` visual match semantics and 0.80 acceptance threshold.
+- Supports bounded ROI search, coarse sampling followed by full-resolution local refinement, and returns match rectangle, center and confidence. It reports evidence only and has no input dispatch path.
+- Synthetic unit tests cover exact match, ROI coordinates, flat-frame/template rejection and invalid dimensions.
+- Source, tests, patch installer and workflow test step are committed. Full CI run 49684757657 is in progress; no 0.090 APK or real-device matching result is claimed yet.
+- The 0.089 retry run 49684542544 has passed the 0.087 route-transition planner and is currently running the pinned template import/test step after the fixture-path correction. Its final result must still be inspected.
