@@ -34,6 +34,14 @@ public class UpstreamTargetInfoTest {
   assertEquals(7,x.rectangles.size());assertEquals(305,x.rectangles.get(0).y);
   assertEquals(900,x.rectangles.get(0).width);assertEquals(208,x.rectangles.get(1).height);
  }
+ @Test public void preservesDefaultRoiHudExclusionBands(){
+  UpstreamTargetInfo nonChest=UpstreamTargetInfo.from(target("SSC/SSC_quit",null,"default"));
+  assertEquals(UpstreamTargetInfo.RoiKind.RECTANGLES,nonChest.roiKind);
+  assertEquals(7,nonChest.rectangles.size());
+  assertEquals(0,nonChest.rectangles.get(0).x);assertEquals(1600,nonChest.rectangles.get(0).height);
+  UpstreamTargetInfo chest=UpstreamTargetInfo.from(target("chest",null,"default"));
+  assertEquals(13,chest.rectangles.size()); // upstream appends the six HUD exclusions twice for chest/default
+ }
  @Test public void distinguishesPositionHarkenAndTemplateTargets(){
   UpstreamTargetInfo position=UpstreamTargetInfo.from(target("position",null,new JSONArray().put(82).put(556)));
   assertEquals(UpstreamTargetInfo.Detector.POSITION_CURSOR,position.detector);
