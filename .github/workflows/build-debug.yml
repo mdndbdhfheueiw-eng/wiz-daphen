@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.089 APK
+name: Build WVD Pocket 0.090 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -45,6 +45,7 @@ on:
       - 'patches/0.087/**'
       - 'patches/0.088/**'
       - 'patches/0.089/**'
+      - 'patches/0.090/**'
       - 'tools/apply_resource_ocr_081.py'
       - 'tools/apply_resource_ocr_082.py'
       - 'tools/apply_development_journal_083.py'
@@ -55,6 +56,7 @@ on:
       - 'tools/import_upstream_templates_088.py'
       - 'tools/apply_template_pack_088.py'
       - 'tools/apply_viewport_transform_089.py'
+      - 'tools/apply_template_matcher_090.py'
       - 'docs/COMBAT_RESOURCE_OCR_0.081.md'
       - 'docs/COMBAT_RESOURCE_OCR_0.082.md'
       - 'docs/UPSTREAM_TASK_PARSER_0.084.md'
@@ -64,6 +66,7 @@ on:
       - 'docs/UPSTREAM_TEMPLATE_PACK_0.088.md'
       - 'docs/THIRD_PARTY_NOTICES.md'
       - 'docs/UPSTREAM_VIEWPORT_TRANSFORM_0.089.md'
+      - 'docs/UPSTREAM_TEMPLATE_MATCHER_0.090.md'
       - 'database/migrations/003_character_combat_resources.sql'
       - 'database/migrations/004_development_journal.sql'
       - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
@@ -535,6 +538,17 @@ jobs:
           grep -q 'mayDispatch(){return false;}' "$APP/java/com/wvdpocket/UpstreamViewportTransform.java"
           grep -q 'versionCode 89' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.089'" _build_source/android-app/app/build.gradle
+      - name: Install Android upstream template matcher 0.090
+        run: |
+          python3 tools/apply_template_matcher_090.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.UpstreamTemplateMatcherTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          grep -q 'class UpstreamTemplateMatcher' "$APP/java/com/wvdpocket/UpstreamTemplateMatcher.java"
+          grep -q 'DEFAULT_THRESHOLD=0.80' "$APP/java/com/wvdpocket/UpstreamTemplateMatcher.java"
+          grep -q 'versionCode 90' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.090'" _build_source/android-app/app/build.gradle
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
@@ -593,14 +607,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='89' versionName='0.089'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='90' versionName='0.090'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.089.apk
-          sha256sum artifacts/WVDPocket-debug-0.089.apk | tee artifacts/WVDPocket-debug-0.089.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.090.apk
+          sha256sum artifacts/WVDPocket-debug-0.090.apk | tee artifacts/WVDPocket-debug-0.090.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
