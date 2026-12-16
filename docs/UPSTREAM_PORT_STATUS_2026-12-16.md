@@ -11,10 +11,10 @@
 |---|---|---|
 | Task data | quest.json is byte-identical to upstream; 62 definitions, 168 target points, 48 route arrays, 150 route steps, 2 callback metadata entries | Data is not equivalent to executable task logic |
 | Task parser 0.084 | Typed metadata/target/route parsing; CI run 49679112119 completed successfully | No task execution interpreter |
-| Route hint parser 0.085 | Parser/test patch committed; CI run 49680234642 failed in the install script before project validation/build | Retry run 49682119283 is in progress; no 0.085 artifact claimed |
+| Route hint parser 0.085 | Parser compiled into `classes3.dex`; parser tests and full CI passed in run 49682119283 | Parsed hints remain non-dispatchable; no touch actions are sent |
 | Task UI | Catalog browse/select/store | Not connected to an execution engine |
 | Screen capture/OCR | MediaProjection + ML Kit Chinese OCR and conservative parsers | No calibrated vision confidence suitable to authorize actions |
-| Visual template matching | No upstream OpenCV template pack found in inspected Android repo or 0.083 APK | Character/floor/map/chest/battle/skill/target-arrow image recognition absent |
+| Visual template matching | No upstream OpenCV template pack found in inspected Android repo or 0.085 APK | Character/floor/map/chest/battle/skill/target-arrow image recognition absent |
 | Input | Accessibility bridge has explicit TAP authorization path | Not connected to route executor; no action-result closed loop |
 | Combat | Local combat rules/editor and safety/policy code | No complete live combat/skill/target executor |
 | Farming | Farm and relic-brew planning modules | No complete in-game farming execution |
