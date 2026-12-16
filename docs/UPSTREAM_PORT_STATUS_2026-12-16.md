@@ -2,7 +2,7 @@
 
 ## Revisions inspected
 - Upstream: https://github.com/arnold2957/wvd, branch master, inspected tree commit 2b4ac9e3472fa969788914af7f439b68aed54f9c.
-- Android port: https://github.com/mdndbdhfheueiw-eng/wiz-daphen, branch codex/android-build-skill-0.074. Latest inspected branch head: 9ef63b7981a7dc817e2fb31d4518ddcafa59dc5d.
+- Android port: https://github.com/mdndbdhfheueiw-eng/wiz-daphen, branch codex/android-build-skill-0.074. Latest inspected branch head: 58f2ba85975db1ed37a283e5a6bef029d712ffbc.
 - Upstream is a Python desktop/ADB automation application with OpenCV template matching/ROI checks, task route handling, map/chest/combat state logic, character skill selection and recovery flows.
 - Upstream tree inspection found 743 image assets under resources/images, including 84 character portrait templates under spellskill/char.
 
@@ -104,3 +104,11 @@ Persistent record limitation remains: repository documentation and SQL migration
 The 0.086 and earlier 0.087 workflow failures were traced to a bad assumption in the 0.085 patch installer: validate-project.sh is a structural validation script and does not contain app version declarations. The installer now verifies the file exists and appends parser checks without trying to parse or rewrite a version that is not there. The app Gradle version remains explicitly checked at each patch step and again by aapt on the final APK. The same version-agnostic validator handling was applied to 0.086–0.088 installers.
 
 The 0.088 workflow also stages both APK and checksum under the exact 0.088 artifact prefix. Run 49683697476 is the current full-chain validation after these corrections.
+
+
+## Addendum — 2026-12-16, upstream image and viewport port
+- 0.088 imports all 743 PNG templates (17,642,812 source bytes) from the pinned upstream commit 2b4ac9e3472fa969788914af7f439b68aed54f9c. The build generates per-file SHA-256 metadata, packages the upstream GPL-3.0 license, and adds an Android loader that verifies the hash before decoding.
+- 0.089 adds an explicit transform from upstream's verified 900x1600 canonical coordinate space into a measured Android viewport. It rejects aspect-ratio distortion and out-of-frame rectangles; it does not assume the phone's full screen is the game viewport.
+- 0.089 source and tests are committed in patches/0.089; full build/test run 49683891057 is queued.
+- Run 49683697476 is the preceding 0.088 full-chain retry after fixing the validator installer; its result and artifact must still be inspected. No 0.088 or 0.089 APK is claimed here.
+- Even after these steps pass, the Android app still needs a real template matcher, automatic/manual viewport calibration UX, route executor connection, permissioned gesture dispatch and fresh-frame post-action verification. No phone install or real game session has been evidenced.
