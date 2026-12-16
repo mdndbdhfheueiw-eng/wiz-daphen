@@ -11,7 +11,10 @@ g = gradle.read_text()
 assert "versionCode 84" in g and "versionName '0.084'" in g, "expected 0.084 base"
 gradle.write_text(g.replace("versionCode 84", "versionCode 85").replace("versionName '0.084'", "versionName '0.085'"))
 validator = Path("_build_source/tools/validate-project.sh")
-v = validator.read_text().replace("versionCode 84", "versionCode 85").replace("versionName '0.084'", "versionName '0.085'")
+assert validator.is_file(), f"project validator missing: {validator}"
+v = validator.read_text()
+assert "versionCode 84" in v and "versionName '0.084'" in v, "expected 0.084 validator baseline"
+v = v.replace("versionCode 84", "versionCode 85").replace("versionName '0.084'", "versionName '0.085'")
 v += '\ntest -s "$APP/app/src/main/java/com/wvdpocket/UpstreamRouteHintParser.java"\ntest -s "$APP/app/src/test/java/com/wvdpocket/UpstreamRouteHintParserTest.java"\n'
 validator.write_text(v)
 print("Installed inert route-hint parser; no input dispatch is enabled.")
