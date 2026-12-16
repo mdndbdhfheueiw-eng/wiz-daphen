@@ -3,6 +3,7 @@ root = Path("_build_source/android-app")
 main = root / "app/src/main/java/com/wvdpocket"
 tests = root / "app/src/test/java/com/wvdpocket"
 tests.mkdir(parents=True, exist_ok=True)
+(main / "UpstreamTaskDefinition.java").write_text(Path("patches/0.085/UpstreamTaskDefinition.java").read_text())
 (main / "UpstreamRouteHintParser.java").write_text(Path("patches/0.085/UpstreamRouteHintParser.java").read_text())
 (tests / "UpstreamRouteHintParserTest.java").write_text(Path("patches/0.085/UpstreamRouteHintParserTest.java").read_text())
 gradle = root / "app/build.gradle"
