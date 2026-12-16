@@ -141,3 +141,10 @@ The 0.088 workflow also stages both APK and checksum under the exact 0.088 artif
 - Reproduction showed the highest coarse-grid candidate could be four pixels from the exact match, outside the original three-pixel refinement radius. This was a real algorithm defect, not a flaky build.
 - Widened the full-resolution refinement radius from 3 to 6 pixels in commit 9a0118c8cacea2cb792f19ec1fed6ede129fc808. The synthetic case then has the exact location inside the refinement window. A new CI run 49685824605 was queued; it must pass the matcher test and full build before the matcher can be considered CI-verified.
 - The 0.091 target-info port now includes an integration test that parses all 62 upstream tasks and all 168 `_TARGETINFOLIST` points, plus direction/ROI/default HUD exclusion tests. Those tests have not yet been confirmed green.
+
+
+## Addendum — TargetInfo and target-template resolver migration
+- 0.091 adds typed desktop TargetInfo semantics: default swipe sequence, four localized swipe directions, custom swipe arrays, chest ROI exclusions, default HUD masking, coordinate-point ROIs, Harken floor-template references, and position/Harken/stair/template detector classification.
+- The 0.091 test fixture is the repository's actual `patches/0.071/quest.json`; the integration test expects all 62 tasks and all 168 target points to parse. It also checks every localized direction, custom swipe, ROI variant, and missing-coordinate rejection.
+- 0.092 adds manifest-backed resolution for common/zh_CN/en_US target assets, nested identifiers, cursor variants and Harken fallbacks. Its catalog integration test expects every template-backed target and floor marker across the same 168 target points to resolve against the pinned 743-file manifest.
+- Latest 0.091 full-chain run after matcher-radius correction: 49685824605. Latest 0.092 full-chain run: 49686035880. Both are still running at last inspection; no artifact is claimed.
