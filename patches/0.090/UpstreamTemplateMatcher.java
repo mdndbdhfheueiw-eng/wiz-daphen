@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class UpstreamTemplateMatcher {
  public static final double DEFAULT_THRESHOLD=0.80;
- private static final int COARSE_SEARCH_STEP=3, COARSE_PIXEL_STEP=3, REFINE_RADIUS=3;
+ private static final int COARSE_SEARCH_STEP=3, COARSE_PIXEL_STEP=3, REFINE_RADIUS=6;
  private UpstreamTemplateMatcher(){}
 
  public static final class Region {
