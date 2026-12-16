@@ -112,3 +112,10 @@ The 0.088 workflow also stages both APK and checksum under the exact 0.088 artif
 - 0.089 source and tests are committed in patches/0.089; full build/test run 49683891057 is queued.
 - Run 49683697476 is the preceding 0.088 full-chain retry after fixing the validator installer; its result and artifact must still be inspected. No 0.088 or 0.089 APK is claimed here.
 - Even after these steps pass, the Android app still needs a real template matcher, automatic/manual viewport calibration UX, route executor connection, permissioned gesture dispatch and fresh-frame post-action verification. No phone install or real game session has been evidenced.
+
+
+## Addendum — CI failure audit and correction (2026-12-16)
+- Full build runs 49683697476 (0.088) and 49683891057 (0.089) both failed in the 0.088 template-loader test step; neither produced a deliverable APK.
+- Exact failing test: `UpstreamTemplatePackTest > parsesPinnedFullUpstreamManifest`, reported as `AssertionError at UpstreamTemplatePackTest.java:8`. The test manifest was being written to `app/src/main/src/test/resources` because the importer treated `app/src/main` as the module root.
+- Corrected `tools/import_upstream_templates_088.py` to write the fixture to `app/src/test/resources` (the Gradle test-resource path). Fix committed as 49ace6f256a41c75722dad0d7c91ed9055c0e9b4.
+- This is a source-level fix only. A new full CI run must pass the template-pack test, all prior migration tests, the viewport tests, APK verification and artifact integrity checks before 0.089 can be called built. No phone install or game runtime verification is implied.
