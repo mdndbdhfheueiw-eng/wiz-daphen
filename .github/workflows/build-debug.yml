@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.087 APK
+name: Build WVD Pocket 0.088 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -43,6 +43,7 @@ on:
       - 'patches/0.085/**'
       - 'patches/0.086/**'
       - 'patches/0.087/**'
+      - 'patches/0.088/**'
       - 'tools/apply_resource_ocr_081.py'
       - 'tools/apply_resource_ocr_082.py'
       - 'tools/apply_development_journal_083.py'
@@ -50,12 +51,16 @@ on:
       - 'tools/apply_route_hint_parser_085.py'
       - 'tools/apply_route_schema_086.py'
       - 'tools/apply_route_transition_planner_087.py'
+      - 'tools/import_upstream_templates_088.py'
+      - 'tools/apply_template_pack_088.py'
       - 'docs/COMBAT_RESOURCE_OCR_0.081.md'
       - 'docs/COMBAT_RESOURCE_OCR_0.082.md'
       - 'docs/UPSTREAM_TASK_PARSER_0.084.md'
       - 'docs/UPSTREAM_ROUTE_HINT_PARSER_0.085.md'
       - 'docs/UPSTREAM_ROUTE_SCHEMA_0.086.md'
       - 'docs/UPSTREAM_ROUTE_TRANSITION_0.087.md'
+      - 'docs/UPSTREAM_TEMPLATE_PACK_0.088.md'
+      - 'docs/THIRD_PARTY_NOTICES.md'
       - 'database/migrations/003_character_combat_resources.sql'
       - 'database/migrations/004_development_journal.sql'
       - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
@@ -500,6 +505,22 @@ jobs:
           grep -q 'mayDispatch(){return false;}' "$APP/java/com/wvdpocket/UpstreamRouteTransitionPlanner.java"
           grep -q 'versionCode 87' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.087'" _build_source/android-app/app/build.gradle
+      - name: Import pinned upstream vision templates and install Android loader 0.088
+        run: |
+          git init _upstream_wvd
+          git -C _upstream_wvd remote add origin https://github.com/arnold2957/wvd.git
+          git -C _upstream_wvd fetch --depth 1 origin 2b4ac9e3472fa969788914af7f439b68aed54f9c
+          git -C _upstream_wvd checkout --detach FETCH_HEAD
+          python3 tools/import_upstream_templates_088.py _upstream_wvd
+          python3 tools/apply_template_pack_088.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.UpstreamTemplatePackTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          test "$(find "$APP/assets/upstream/images" -type f -name '*.png' | wc -l)" -eq 743
+          test -s "$APP/assets/upstream/LICENSE-GPL-3.0.txt"
+          grep -q 'versionCode 88' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.088'" _build_source/android-app/app/build.gradle
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
@@ -558,14 +579,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='87' versionName='0.087'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='88' versionName='0.088'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.087.apk
-          sha256sum artifacts/WVDPocket-debug-0.087.apk | tee artifacts/WVDPocket-debug-0.087.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.088.apk
+          sha256sum artifacts/WVDPocket-debug-0.088.apk | tee artifacts/WVDPocket-debug-0.087.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
