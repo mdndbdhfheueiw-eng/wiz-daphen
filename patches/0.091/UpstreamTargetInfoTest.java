@@ -8,13 +8,13 @@ public class UpstreamTargetInfoTest {
  private UpstreamTaskDefinition.TargetPoint target(String name,Object swipe,Object roi){
   return new UpstreamTaskDefinition.TargetPoint(name,swipe,roi);
  }
- @Test public void expandsDesktopDefaultSwipeSequence(){
+ @Test public void expandsDesktopDefaultSwipeSequence() throws Exception{
   UpstreamTargetInfo x=UpstreamTargetInfo.from(target("chest",null,null));
   assertEquals(6,x.swipePatterns.size());assertNull(x.swipePatterns.get(0));
   assertEquals(100,x.swipePatterns.get(1).x1);assertEquals(1200,x.swipePatterns.get(1).y2);
   assertFalse(x.isExecutable());
  }
- @Test public void translatesAllFourLocalizedSwipeDirections(){
+ @Test public void translatesAllFourLocalizedSwipeDirections() throws Exception{
   String[] labels={"左上","右上","右下","左下"};
   int[][] expected={{100,250,700,1200},{700,250,100,1200},{700,1200,100,250},{100,1200,700,250}};
   for(int i=0;i<labels.length;i++){
@@ -26,7 +26,7 @@ public class UpstreamTargetInfoTest {
    assertEquals(UpstreamTargetInfo.RoiKind.POINT,x.roiKind);
   }
  }
- @Test public void preservesCustomSwipeAndChestRoiExclusions(){
+ @Test public void preservesCustomSwipeAndChestRoiExclusions() throws Exception{
   JSONArray custom=new JSONArray().put(new JSONArray().put(1).put(2).put(3).put(4)).put(JSONObject.NULL);
   JSONArray roi=new JSONArray().put(new JSONArray().put(0).put(305).put(900).put(965));
   UpstreamTargetInfo x=UpstreamTargetInfo.from(target("chest",custom,roi));
@@ -34,7 +34,7 @@ public class UpstreamTargetInfoTest {
   assertEquals(7,x.rectangles.size());assertEquals(305,x.rectangles.get(0).y);
   assertEquals(900,x.rectangles.get(0).width);assertEquals(208,x.rectangles.get(1).height);
  }
- @Test public void preservesDefaultRoiHudExclusionBands(){
+ @Test public void preservesDefaultRoiHudExclusionBands() throws Exception{
   UpstreamTargetInfo nonChest=UpstreamTargetInfo.from(target("SSC/SSC_quit",null,"default"));
   assertEquals(UpstreamTargetInfo.RoiKind.RECTANGLES,nonChest.roiKind);
   assertEquals(7,nonChest.rectangles.size());
@@ -42,7 +42,7 @@ public class UpstreamTargetInfoTest {
   UpstreamTargetInfo chest=UpstreamTargetInfo.from(target("chest",null,"default"));
   assertEquals(13,chest.rectangles.size()); // upstream appends the six HUD exclusions twice for chest/default
  }
- @Test public void distinguishesPositionHarkenAndTemplateTargets(){
+ @Test public void distinguishesPositionHarkenAndTemplateTargets() throws Exception{
   UpstreamTargetInfo position=UpstreamTargetInfo.from(target("position",null,new JSONArray().put(82).put(556)));
   assertEquals(UpstreamTargetInfo.Detector.POSITION_CURSOR,position.detector);
   assertEquals(82,position.point.x);assertEquals(556,position.point.y);
@@ -65,7 +65,7 @@ public class UpstreamTargetInfoTest {
   }
   assertEquals(62,tasks.size());assertEquals(168,count);
  }
- @Test public void rejectsInvalidCoordinatesAndUnknownDirections(){
+ @Test public void rejectsInvalidCoordinatesAndUnknownDirections() throws Exception{
   try{UpstreamTargetInfo.from(target("stair_lounge","左上",new JSONArray().put(901).put(394)));fail("invalid point");}
   catch(UpstreamTargetInfo.ParseException expected){assertTrue(expected.getMessage().contains("outside"));}
   try{UpstreamTargetInfo.from(target("chest","unknown",null));fail("unknown swipe");}
