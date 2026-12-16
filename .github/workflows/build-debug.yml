@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.090 APK
+name: Build WVD Pocket 0.091 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -46,6 +46,7 @@ on:
       - 'patches/0.088/**'
       - 'patches/0.089/**'
       - 'patches/0.090/**'
+      - 'patches/0.091/**'
       - 'tools/apply_resource_ocr_081.py'
       - 'tools/apply_resource_ocr_082.py'
       - 'tools/apply_development_journal_083.py'
@@ -57,6 +58,7 @@ on:
       - 'tools/apply_template_pack_088.py'
       - 'tools/apply_viewport_transform_089.py'
       - 'tools/apply_template_matcher_090.py'
+      - 'tools/apply_target_info_091.py'
       - 'tools/normalize_project_validator.py'
       - 'docs/COMBAT_RESOURCE_OCR_0.081.md'
       - 'docs/COMBAT_RESOURCE_OCR_0.082.md'
@@ -68,6 +70,7 @@ on:
       - 'docs/THIRD_PARTY_NOTICES.md'
       - 'docs/UPSTREAM_VIEWPORT_TRANSFORM_0.089.md'
       - 'docs/UPSTREAM_TEMPLATE_MATCHER_0.090.md'
+      - 'docs/UPSTREAM_TARGET_INFO_0.091.md'
       - 'database/migrations/003_character_combat_resources.sql'
       - 'database/migrations/004_development_journal.sql'
       - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
@@ -550,6 +553,17 @@ jobs:
           grep -q 'DEFAULT_THRESHOLD=0.80' "$APP/java/com/wvdpocket/UpstreamTemplateMatcher.java"
           grep -q 'versionCode 90' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.090'" _build_source/android-app/app/build.gradle
+      - name: Install desktop TargetInfo swipe and ROI semantics 0.091
+        run: |
+          python3 tools/apply_target_info_091.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.UpstreamTargetInfoTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          grep -q 'class UpstreamTargetInfo' "$APP/java/com/wvdpocket/UpstreamTargetInfo.java"
+          grep -q 'chestExclusions' "$APP/java/com/wvdpocket/UpstreamTargetInfo.java"
+          grep -q 'versionCode 91' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.091'" _build_source/android-app/app/build.gradle
       - name: Normalize legacy validator version assertion
         run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
@@ -610,14 +624,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='90' versionName='0.090'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='91' versionName='0.091'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.090.apk
-          sha256sum artifacts/WVDPocket-debug-0.090.apk | tee artifacts/WVDPocket-debug-0.090.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.091.apk
+          sha256sum artifacts/WVDPocket-debug-0.091.apk | tee artifacts/WVDPocket-debug-0.091.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
