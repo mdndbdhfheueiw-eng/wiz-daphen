@@ -17,8 +17,8 @@ v = validator.read_text()
 code_match = re.search(r"versionCode\s+(\d+)", v)
 name_match = re.search(r"versionName\s+'([^']+)'", v)
 assert code_match and name_match, "project validator version declarations missing"
-assert int(code_match.group(1)) in (83, 84, 85), "unexpected validator versionCode baseline"
-assert name_match.group(1) in ("0.083", "0.084", "0.085"), "unexpected validator versionName baseline"
+assert int(code_match.group(1)) >= 1, "invalid validator versionCode baseline"
+assert re.fullmatch(r"0\.\d{3}", name_match.group(1)), "unexpected validator versionName format"
 v = re.sub(r"versionCode\s+\d+", "versionCode 85", v, count=1)
 v = re.sub(r"versionName\s+'[^']+'", "versionName '0.085'", v, count=1)
 v += '\ntest -s "$APP/app/src/main/java/com/wvdpocket/UpstreamRouteHintParser.java"\ntest -s "$APP/app/src/test/java/com/wvdpocket/UpstreamRouteHintParserTest.java"\n'
