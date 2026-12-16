@@ -649,6 +649,6 @@ jobs:
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.085
-          path: artifacts/WVDPocket-debug-0.085.apk*
+          name: WVDPocket-debug-0.092
+          path: artifacts/WVDPocket-debug-0.092.apk*
           retention-days: 30
