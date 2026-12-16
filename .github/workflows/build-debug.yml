@@ -57,6 +57,7 @@ on:
       - 'tools/apply_template_pack_088.py'
       - 'tools/apply_viewport_transform_089.py'
       - 'tools/apply_template_matcher_090.py'
+      - 'tools/normalize_project_validator.py'
       - 'docs/COMBAT_RESOURCE_OCR_0.081.md'
       - 'docs/COMBAT_RESOURCE_OCR_0.082.md'
       - 'docs/UPSTREAM_TASK_PARSER_0.084.md'
@@ -549,6 +550,8 @@ jobs:
           grep -q 'DEFAULT_THRESHOLD=0.80' "$APP/java/com/wvdpocket/UpstreamTemplateMatcher.java"
           grep -q 'versionCode 90' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.090'" _build_source/android-app/app/build.gradle
+      - name: Normalize legacy validator version assertion
+        run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
         run: bash -x _build_source/tools/validate-project.sh
       - name: Validate recovery and fallback policy modules
