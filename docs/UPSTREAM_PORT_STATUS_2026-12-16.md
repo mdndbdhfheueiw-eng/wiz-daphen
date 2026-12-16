@@ -54,3 +54,13 @@
 
 ## Honest conclusion
 The project has a genuine Android APK CI pipeline, imported task data, a tested typed task parser, OCR/resource policy code and SQLite schema migrations. It is not yet an end-to-end WVD automation port. In particular, the route executor, upstream visual-template recognition, connected input executor, combat/revival workflows, verified overlay/device behavior and phone/GitHub data synchronization remain open.
+
+
+## Addendum — 2026-12-16, route-hint audit and build correction
+
+- 0.085 route-hint parser sources are committed under `patches/0.085/`. It recognizes only the legacy `input swipe x1 y1 x2 y2 [duration]` text grammar, validates coordinate/duration bounds, and always returns `isDispatchable() == false`.
+- The first 0.085 workflow attempt failed after both the 0.084 task parser tests and 0.085 route-hint tests passed. The failure was in `tools/apply_route_hint_parser_085.py`: it looked for `_build_source/android-app/tools/validate-project.sh`, while the project validator is at `_build_source/tools/validate-project.sh`.
+- Fixed the validator path and added explicit existence and 0.084 baseline assertions in commit `331b68765b86e6c35baaae879f0e6b1e82d176d9`. Rebuild run 49682467761 is in progress; no 0.085 APK is claimed until artifact contents and APK metadata are checked.
+- A recursive Android repository tree audit (210 tracked entries, not truncated) found zero PNG/JPG/WebP vision-template assets and no route executor, opcode interpreter, map/floor/chest recognizer, or combat executor classes. The accessibility service exists, but the audit still finds no connection from route steps to a verified input-and-postcondition loop.
+- Inspection of all 150 imported route rows shows the second field is a semantic route/location key (examples include `TradeWaterway`, `DH-R4`, `FFXI/GCN`, `IWO/IWO`), not a generic executable opcode. The optional third field is mixed: some rows contain legacy swipe text, others contain a destination/reference string or structured values. Therefore a safe swipe-text parser alone is not a complete route interpreter. Next parser work must type the route key and classify every extra argument without treating destination IDs as shell/input commands.
+- No Android phone installation, wireless ADB session, device-side SQLite readback, OurPlay/Google Play game session, or GitHub-to-phone database synchronization has been evidenced. SQLite migrations being packaged in an APK do not prove device database creation or synchronization.
