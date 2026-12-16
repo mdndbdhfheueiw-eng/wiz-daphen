@@ -127,3 +127,10 @@ The 0.088 workflow also stages both APK and checksum under the exact 0.088 artif
 - Synthetic unit tests cover exact match, ROI coordinates, flat-frame/template rejection and invalid dimensions.
 - Source, tests, patch installer and workflow test step are committed. Full CI run 49684757657 is in progress; no 0.090 APK or real-device matching result is claimed yet.
 - The 0.089 retry run 49684542544 has passed the 0.087 route-transition planner and is currently running the pinned template import/test step after the fixture-path correction. Its final result must still be inspected.
+
+
+## Addendum — base validator version pin correction
+- The retry run 49684542544 successfully passed the 0.088 template import/loader tests and the 0.089 viewport tests, then failed at `Validate project`.
+- The log shows the validator stopped on a stale literal assertion for `versionName '0.084'`, while the actual app Gradle version was already 0.089. This was a validator defect, not a Java compile/test failure.
+- Added `tools/normalize_project_validator.py`; immediately before validation, it requires exactly one legacy three-digit version assertion and rewrites it to accept the current three-digit version. It does not remove the package-name check or final aapt version verification.
+- Workflow integration committed in 2c578dce7d3dcde0aceeb44d0369150748fe24ed. Full rerun 49685060279 includes this correction. It must still pass the complete tests, build, package/signature/alignment checks and artifact verification.
