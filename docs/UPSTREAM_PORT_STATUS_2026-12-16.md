@@ -2,7 +2,7 @@
 
 ## Revisions inspected
 - Upstream: https://github.com/arnold2957/wvd, branch master, inspected tree commit 2b4ac9e3472fa969788914af7f439b68aed54f9c.
-- Android port: https://github.com/mdndbdhfheueiw-eng/wiz-daphen, branch codex/android-build-skill-0.074. Latest inspected branch head: 6957d6bcc53a4ab2dba468b857c20a40a6ae8be3.
+- Android port: https://github.com/mdndbdhfheueiw-eng/wiz-daphen, branch codex/android-build-skill-0.074. Latest inspected branch head: 9ef63b7981a7dc817e2fb31d4518ddcafa59dc5d.
 - Upstream is a Python desktop/ADB automation application with OpenCV template matching/ROI checks, task route handling, map/chest/combat state logic, character skill selection and recovery flows.
 - Upstream tree inspection found 743 image assets under resources/images, including 84 character portrait templates under spellskill/char.
 
@@ -12,8 +12,8 @@
 | Task data | quest.json is byte-identical to upstream; 62 definitions, 168 target points, 48 route arrays, 150 route steps, 2 callback metadata entries | Data is not equivalent to executable task logic |
 | Task parser 0.084 | Typed metadata/target/route parsing; CI run 49679112119 completed successfully | No task execution interpreter |
 | Route hint parser 0.085 | Parser tests, APK build, package/version/signature/alignment checks passed; artifact ZIP 16945637890 contains APK | Parsed hints remain non-dispatchable; no touch actions are sent |
-| Typed route schema 0.086 | Source/test committed; CI run 49682794951 in progress | Optional route fields are classified/preserved; not executable |
-| Route transition planner 0.087 | Source/test committed; CI run 49682983954 queued | Ports StateEoT decision semantics only; no input dispatch or game verification |
+| Typed route schema 0.086 | Source/test committed; first CI run 49682794951 failed before this step because the preceding 0.085 installer stopped | Optional route fields are classified/preserved; retry is part of run 49683697476 |
+| Route transition planner 0.087 | Source/test committed; earlier CI attempts stopped at the same 0.085 installer defect | Ports StateEoT decision semantics only; latest retry is part of run 49683697476 |
 | Task UI | Catalog browse/select/store | Not connected to an execution engine |
 | Screen capture/OCR | MediaProjection + ML Kit Chinese OCR and conservative parsers | No calibrated vision confidence suitable to authorize actions |
 | Visual template matching | No upstream OpenCV template pack found in inspected Android repo or 0.085 APK | Character/floor/map/chest/battle/skill/target-arrow image recognition absent |
@@ -39,13 +39,19 @@
 ## 0.086 route schema work
 - Commit 7436c794c7795f650905d4d43104395a4ce0b68f adds a typed lossless view of optional _EOT fields: command hint, template reference, coordinate spec, or other.
 - The parser preserves original field order and unknown values. Template/destination identifiers are not interpreted as shell commands.
-- Test/build run 49682794951 is in progress. No 0.086 APK is claimed.
+- Run 49682794951 failed before reaching the 0.086 step: the earlier 0.085 installer incorrectly assumed the structural validator contained versionCode/versionName declarations. Therefore the 0.086 unit test has not yet been reported as passing.
 
 ## 0.087 route transition work
 - Commit 6957d6bcc53a4ab2dba468b857c20a40a6ae8be3 adds a deterministic planner based on upstream StateEoT semantics.
 - Inspection of upstream src/script.py lines 1884–1950 confirms the route state machine distinguishes town, worldmap, L1, L2 and the terminal dungeon marker. Town/world selects intoWorldMap; town/EOT selects EdgeOfTown; worldmap resolves a destination template; L1/L2 locate a dungeon entrance and then separately confirm GotoDung.
 - The planner requires verified fresh screen evidence (confidence >= 0.90, age <= 2500 ms), blocks stale/weak/mismatched evidence, and always reports mayDispatch=false.
-- Test/build run 49682983954 is queued. No 0.087 APK is claimed.
+- Earlier 0.087 runs stopped at the same 0.085 installer defect, before the planner test. No 0.087 APK is claimed.
+
+## 0.088 vision-template pack work
+- Commits under patches/0.088 add a runtime manifest parser/loader with per-image SHA-256 and path validation.
+- The CI importer pins upstream WVD commit 2b4ac9e3472fa969788914af7f439b68aed54f9c and imports all 743 PNGs (17,642,812 source bytes), plus the upstream GPL-3.0 license.
+- The loader decodes only manifest-listed images and verifies size/hash before decode. This does not yet provide template matching or route action dispatch.
+- The corrected full build/test retry is run 49683697476, currently in progress. No 0.088 APK is claimed.
 
 ## Safety rules retained
 - Do not port upstream random enemy-grid clicking when target-arrow recognition fails. Pause/fall back to in-game auto battle unless a target is positively identified.
@@ -92,3 +98,9 @@ The route port must proceed from source semantics, not from copying PC emulator 
 6. Capture a fresh frame and verify the expected postcondition before advancing the route cursor.
 
 Persistent record limitation remains: repository documentation and SQL migration sources are committed, but no physical phone-local project folder, phone SQLite readback, or GitHub↔device synchronization has been verified in this session.
+
+
+## Addendum — build installer correction
+The 0.086 and earlier 0.087 workflow failures were traced to a bad assumption in the 0.085 patch installer: validate-project.sh is a structural validation script and does not contain app version declarations. The installer now verifies the file exists and appends parser checks without trying to parse or rewrite a version that is not there. The app Gradle version remains explicitly checked at each patch step and again by aapt on the final APK. The same version-agnostic validator handling was applied to 0.086–0.088 installers.
+
+The 0.088 workflow also stages both APK and checksum under the exact 0.088 artifact prefix. Run 49683697476 is the current full-chain validation after these corrections.
