@@ -35,7 +35,8 @@ manifest = {
 }
 payload = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n"
 (asset_root / "template-manifest.json").write_text(payload, encoding="utf-8")
-test_resources = app / "src/test/resources"
+# app points to app/src/main; Gradle test resources belong beside main, not inside it.
+test_resources = app.parent / "test/resources"
 test_resources.mkdir(parents=True, exist_ok=True)
 (test_resources / "upstream-template-manifest.json").write_text(payload, encoding="utf-8")
 # Verify every copied image against the generated manifest before the APK build.
