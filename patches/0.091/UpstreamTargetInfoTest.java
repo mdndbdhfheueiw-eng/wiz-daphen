@@ -45,6 +45,18 @@ public class UpstreamTargetInfoTest {
   UpstreamTargetInfo chest=UpstreamTargetInfo.from(target("chest",null,null));
   assertEquals(UpstreamTargetInfo.Detector.TEMPLATE,chest.detector);
  }
+ @Test public void parsesAll168TargetPointsInTheImportedDesktopQuestCatalog()throws Exception{
+  java.io.InputStream in=getClass().getClassLoader().getResourceAsStream("quest-target-info-test.json");assertNotNull(in);
+  java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[8192];int n;
+  while((n=in.read(b))>0)out.write(b,0,n);in.close();
+  JSONObject catalog=new JSONObject(new String(out.toByteArray(),java.nio.charset.StandardCharsets.UTF_8));
+  java.util.List<UpstreamTaskDefinition> tasks=UpstreamTaskDefinition.parseCatalog(catalog);
+  int count=0;
+  for(UpstreamTaskDefinition task:tasks)for(UpstreamTaskDefinition.TargetPoint point:task.targets){
+   UpstreamTargetInfo parsed=UpstreamTargetInfo.from(point);assertNotNull(parsed.detector);count++;
+  }
+  assertEquals(62,tasks.size());assertEquals(168,count);
+ }
  @Test public void rejectsInvalidCoordinatesAndUnknownDirections(){
   try{UpstreamTargetInfo.from(target("stair_lounge","左上",new JSONArray().put(901).put(394)));fail("invalid point");}
   catch(UpstreamTargetInfo.ParseException expected){assertTrue(expected.getMessage().contains("outside"));}
