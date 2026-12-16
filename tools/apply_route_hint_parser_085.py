@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 root = Path("_build_source/android-app")
 main = root / "app/src/main/java/com/wvdpocket"
 tests = root / "app/src/test/java/com/wvdpocket"
@@ -13,14 +12,8 @@ assert "versionCode 84" in g and "versionName '0.084'" in g, "expected 0.084 app
 gradle.write_text(g.replace("versionCode 84", "versionCode 85").replace("versionName '0.084'", "versionName '0.085'"))
 validator = Path("_build_source/tools/validate-project.sh")
 assert validator.is_file(), f"project validator missing: {validator}"
+# The validator is structural and does not carry the app version. Keep its checks version-agnostic.
 v = validator.read_text()
-code_match = re.search(r"versionCode\s+(\d+)", v)
-name_match = re.search(r"versionName\s+'([^']+)'", v)
-assert code_match and name_match, "project validator version declarations missing"
-assert int(code_match.group(1)) >= 1, "invalid validator versionCode baseline"
-assert re.fullmatch(r"0\.\d{3}", name_match.group(1)), "unexpected validator versionName format"
-v = re.sub(r"versionCode\s+\d+", "versionCode 85", v, count=1)
-v = re.sub(r"versionName\s+'[^']+'", "versionName '0.085'", v, count=1)
 v += '\ntest -s "$APP/app/src/main/java/com/wvdpocket/UpstreamRouteHintParser.java"\ntest -s "$APP/app/src/test/java/com/wvdpocket/UpstreamRouteHintParserTest.java"\n'
 validator.write_text(v)
 print("Installed inert route-hint parser; no input dispatch is enabled.")
