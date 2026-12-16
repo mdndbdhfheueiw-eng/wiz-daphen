@@ -134,3 +134,10 @@ The 0.088 workflow also stages both APK and checksum under the exact 0.088 artif
 - The log shows the validator stopped on a stale literal assertion for `versionName '0.084'`, while the actual app Gradle version was already 0.089. This was a validator defect, not a Java compile/test failure.
 - Added `tools/normalize_project_validator.py`; immediately before validation, it requires exactly one legacy three-digit version assertion and rewrites it to accept the current three-digit version. It does not remove the package-name check or final aapt version verification.
 - Workflow integration committed in 2c578dce7d3dcde0aceeb44d0369150748fe24ed. Full rerun 49685060279 includes this correction. It must still pass the complete tests, build, package/signature/alignment checks and artifact verification.
+
+
+## Addendum — template matcher test exposed a real coarse/refine defect
+- Run 49685060279 reached the 0.090 matcher tests after 0.088 template-pack and 0.089 viewport steps passed, but failed `UpstreamTemplateMatcherTest.findsExactTemplateAndReturnsCenter` at the 0.80 acceptance assertion.
+- Reproduction showed the highest coarse-grid candidate could be four pixels from the exact match, outside the original three-pixel refinement radius. This was a real algorithm defect, not a flaky build.
+- Widened the full-resolution refinement radius from 3 to 6 pixels in commit 9a0118c8cacea2cb792f19ec1fed6ede129fc808. The synthetic case then has the exact location inside the refinement window. A new CI run 49685824605 was queued; it must pass the matcher test and full build before the matcher can be considered CI-verified.
+- The 0.091 target-info port now includes an integration test that parses all 62 upstream tasks and all 168 `_TARGETINFOLIST` points, plus direction/ROI/default HUD exclusion tests. Those tests have not yet been confirmed green.
