@@ -21,6 +21,14 @@ public class UpstreamRouteHintParserTest {
   assertEquals(UpstreamRouteHintParser.Kind.INVALID_HINT,UpstreamRouteHintParser.parse("input swipe 1 2 3 4 20").kind);
   assertEquals(UpstreamRouteHintParser.Kind.INVALID_HINT,UpstreamRouteHintParser.parse("input swipe 1 2 3 4 6000").kind);
  }
+ @Test public void taskRouteStepExposesOnlyParsedInertHint() throws Exception {
+  org.json.JSONObject item=new org.json.JSONObject().put("_TYPE","dungeon")
+   .put("_EOT",new org.json.JSONArray().put(new org.json.JSONArray().put("L2").put("zone").put("input swipe 5 6 7 8")));
+  UpstreamTaskDefinition d=UpstreamTaskDefinition.parseTask("route",item);
+  UpstreamRouteHintParser.Result hint=d.route.get(0).getLegacyHint();
+  assertEquals(UpstreamRouteHintParser.Kind.SAFE_SWIPE_HINT,hint.kind);
+  assertFalse(hint.isDispatchable());
+ }
  @Test public void handlesAbsentAndNonTextHints() {
   assertEquals(UpstreamRouteHintParser.Kind.NO_HINT,UpstreamRouteHintParser.parse(null).kind);
   assertEquals(UpstreamRouteHintParser.Kind.INVALID_HINT,UpstreamRouteHintParser.parse(12).kind);
