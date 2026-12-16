@@ -125,7 +125,10 @@ public final class UpstreamTargetInfo {
   return out;
  }
  private static List<Rect> defaultRects(String target){
+  // Desktop TargetInfo("default") always excludes fixed HUD bands. For chest,
+  // the upstream setter appends those exclusions a second time; preserve that shape.
   List<Rect> out=new ArrayList<>();out.add(new Rect(0,0,900,1600));
+  out.addAll(chestExclusions());
   if("chest".equals(target))out.addAll(chestExclusions());
   return out;
  }
