@@ -4,6 +4,7 @@ name: Build WVD Pocket 0.092 APK
 on:
   push:
     paths:
+      - '.github/workflows/build-debug.yml'
       - 'wvd-pocket-source-0.049.tar.gz'
       - 'patches/0.050/**'
       - 'patches/0.051/**'
