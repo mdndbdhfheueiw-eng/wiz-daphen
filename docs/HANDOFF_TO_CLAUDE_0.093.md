@@ -67,3 +67,11 @@ Known non-implemented / unverified:
 ## 7. Definition of done / honesty labels
 Report each feature as one of: source committed; unit-tested; CI-built; artifact inspected; installed on CI emulator; foreground launch verified; installed on user phone; real-game smoke-tested.
 Never merge these states into a single “working” claim. Keep raw logs and screenshots as evidence.
+
+
+## 8. CI diagnostic improvement committed after 0.093 artifact
+- Commit: `d71e84c19431c3aaa7ddf626ab4925b668608edc`
+- Workflow run: https://github.com/mdndbdhfheueiw-eng/wiz-daphen/actions/runs/50630175417
+- The smoke test now installs with `adb install -r`, resolves the actual launcher component, invokes `am start -W`, records launch status, package path, activity dump, package dump, logcat and emulator screenshot.
+- A separate `if: always()` artifact upload preserves diagnostic files even if the foreground assertion fails.
+- At handoff time, this run was queued; its result must be checked before claiming the fix works.
