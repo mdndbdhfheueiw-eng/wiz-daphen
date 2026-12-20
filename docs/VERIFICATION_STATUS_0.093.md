@@ -40,3 +40,11 @@
 The user ran the read-only BAT helper. Its output ended at:
 `ERROR: * daemon not running; starting now at tcp:5037`
 The BAT then attempts to download the PowerShell checker from raw.githubusercontent.com. The script itself checks the preinstalled ADB path under %LOCALAPPDATA%\WVDPocket\platform-tools. This run produced no device list and is not evidence that the phone is offline. Avoid asking the user to pair again or toggle USB settings without new evidence.
+
+
+## Downloaded and inspected artifact archive
+- The Actions artifact ZIP was downloaded and inspected in this session.
+- ZIP contains exactly the APK and its checksum sidecar.
+- Extracted APK: `WVDPocket-debug-0.093.apk`, 65,134,510 bytes.
+- Extracted APK SHA-256: `a0513d60d82fb56bc32d33b74f4cfa730ef87600028fdc0039da3d414a46fc3d`.
+- File identification recognizes it as an Android package (APK). This confirms the deliverable file exists; it does not establish a successful foreground launch or real-phone compatibility.
