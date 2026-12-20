@@ -82,7 +82,7 @@ public final class ItemIdentityResolver {
     private static RankedCandidate score(String query,String label,String evidence){
         String n=normalize(label);if(n.isEmpty())return null;
         double s;
-        if(query.equals(n))s=1d;
+        if(query.equals(n))s="user_verified_alias".equals(evidence)?1.15d:1d;
         else if(query.length()>=3&&(n.contains(query)||query.contains(n)))s=0.92d;
         else {
             int distance=levenshtein(query,n);
