@@ -1,0 +1,69 @@
+# WVD Pocket — Claude handoff (2026-12-20)
+
+## 1. Mission and priorities
+Continue the existing repository; do not restart or replace it with a mock project.
+Primary deliverable: a genuinely installable Android APK for WIZ Daphne on Android phones, supporting OurPlay and Google Play variants. Preserve future native Windows Steam support and the existing desktop/emulator compatibility path.
+The user is non-technical and wants evidence, not claims. Do not ask them to run complex commands or repeatedly change phone settings. Do not claim remote access to their Windows PC.
+
+## 2. Repositories
+- Active project: https://github.com/mdndbdhfheueiw-eng/wiz-daphen
+- Active branch: `codex/fix-emulator-tcg-smoke-0.093`
+- Upstream reference: https://github.com/arnold2957/wvd
+- Latest known source commit for 0.093 build: `cc5a021420ea4247fddc21d3acc0504b1b072726`
+- Read-only ADB helper commits are later branch commits: BAT `76498a331c6d94873564eb3892b24f4ce04778e2`; PS1 `2e27946ba98d21d5fd2d2eca5e8196ab4e326e5b`.
+
+## 3. Verified build evidence — do not overstate
+GitHub Actions run: https://github.com/mdndbdhfheueiw-eng/wiz-daphen/actions/runs/50576149333
+Run ID: `50576149333`; job ID: `156058876378`; source SHA: `cc5a021420ea4247fddc21d3acc0504b1b072726`.
+- Unit/validator steps through APK assemble and APK package/version/signature/alignment verification passed.
+- APK artifact upload passed.
+- Artifact: `WVDPocket-debug-0.093`, ID `17345821184`, 40,887,512 bytes, SHA-256 `a24043312c43b8c107a766e18dc647c14a700533d444c25e9d0e1dffcde787a6`. Artifact expires 2027-01-19.
+- CI emulator installed APK successfully (`adb install` returned `Success`) and sent launch intent (`monkey` returned `Events injected: 1`).
+- Final foreground-activity grep returned no match and caused job exit 1. Therefore overall workflow is FAILURE. There is no proof that the app reached foreground or completed a usable launch. Do not describe this as a fully passed build or successful app launch.
+- This was a GitHub-hosted CI emulator, NOT the user's Vivo phone. No phone install, live game capture, game automation, or end-to-end test has been verified.
+- Artifact can be downloaded from the Actions run page above, under Artifacts. Do not fabricate a direct APK URL.
+
+## 4. Current implementation boundary
+The Android source is assembled by workflow from a pinned base Android source archive plus ordered migration patches. Review the workflow and patch chain before editing; do not assume a conventional complete Gradle project exists at repository root.
+Implemented foundations documented in source/workflow include:
+- task/quest parser and typed route schema; route transition planner with verified-screen safety boundary;
+- imported upstream image template pack and integrity checks; Android viewport transform; template matcher; target/template resolver;
+- item name resolver with normalization, aliases and ambiguous/not-found states; screenshot OCR selection flow;
+- combat/resource policies, OCR parsers, farming/relic planning and SQLite schema migrations.
+These do NOT yet constitute a complete live automation loop.
+
+Known non-implemented / unverified:
+- Full live screen capture + OCR observation loop and continuous inventory recognition.
+- Safe action executor wired from route planner through Android authorized input to post-action screenshot/state verification.
+- Real-time item-drop count confirmation and fully populated authoritative item catalog; internal catalog keys are not official game IDs.
+- Revival executor and confirmed-success-only resource deduction in live gameplay.
+- Overlay permission lifecycle, robust edge docking/resizing and real game coexistence validation.
+- Native Windows Steam window capture, DPI-aware calibration, focus-safe input and packaging.
+- Full emulator compatibility smoke test.
+- Phone-local SQLite initialization/readback and GitHub backup/sync proof.
+- Any real-device or real-game end-to-end test.
+
+## 5. User requirements that must be preserved
+- Chinese Simplified/Traditional and Japanese text recognition; item targeting by displayed names, not guessed unknown IDs.
+- Farming by target item and quantity; equipment/weapon filters for quality, stars, affixes.
+- Desktop task/route semantics should be migrated with calibrated viewport mapping. Never copy raw desktop coordinates as phone coordinates.
+- Never use random grid fallback taps. Missing/ambiguous visual evidence must pause safely.
+- In combat: each successful revival costs 30 willpower; recovery is 1 point per 6 minutes; max capacity configurable in 90–110 range. Reignite/Rebirth Fire: 1 every 2 hours, maximum 3. Deduct only after success is confirmed.
+- Runtime memory/journal SQLite should record tasks, metrics, failure causes, recovery counts, device differences and build/test evidence; sync only with explicit, verifiable backup semantics.
+- Android APK is first priority; preserve native Steam and emulator as distinct future adapters.
+
+## 6. Immediate engineering tasks (ordered)
+1. Fix CI emulator smoke step: do not fail only because an exact activity string is absent. Capture package state, installed package, launch command exit, logcat, foreground activity and screenshot. Treat launch intent accepted separately from foreground verified. Fail only with an actionable diagnostic; do not weaken the actual launch test.
+2. Re-run CI and inspect artifact ZIP contents and SHA-256. Verify APK exists, package `com.wvdpocket`, version and signing details.
+3. Extract the source archive + patches in CI and run all unit tests; retain reports as artifacts.
+4. Add a deterministic integration harness around observation -> route proposal -> safety gate -> dispatch receipt -> fresh observation -> post-action verification. Mock adapters are test-only and must be clearly labelled.
+5. Implement Android live capture and authorized input as separate adapters with permission/lifecycle handling; never enable automatic dispatch until verification gates are connected.
+6. Finish item OCR pipeline, catalog provenance and user-confirmed aliases. Unknown/ambiguous item names must never silently resolve to a wrong item.
+7. Implement revival resource ledger with transactional, confirmed-success-only deductions and time-based regeneration tests.
+8. Add native Windows Steam adapter and CI independently; preserve emulator adapter separately.
+9. Add DB export/import/sync with checksums, conflict handling and user-visible logs.
+10. Prepare a real-device test protocol for when user can provide ADB access; do not block all code/test work on this.
+
+## 7. Definition of done / honesty labels
+Report each feature as one of: source committed; unit-tested; CI-built; artifact inspected; installed on CI emulator; foreground launch verified; installed on user phone; real-game smoke-tested.
+Never merge these states into a single “working” claim. Keep raw logs and screenshots as evidence.
