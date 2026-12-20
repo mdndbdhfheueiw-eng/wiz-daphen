@@ -9,13 +9,13 @@ This repository is the Android implementation workspace for a broader cross-plat
 - Steam desktop adapter: Steam game-window binding, client-area capture, DPI-aware calibration and guarded mouse/keyboard input.
 - Emulator adapter: preserves upstream ADB/emulator workflows as a separate runtime.
 
-See docs/CROSS_PLATFORM_ARCHITECTURE_0.093.md.
+See docs/CROSS_PLATFORM_ARCHITECTURE_0.093.md. Claude handoff: docs/HANDOFF_TO_CLAUDE_0.093.md and CLAUDE.md.
 
 ## Android build
 
 The Android package is com.wvdpocket. GitHub Actions builds a debug APK from the pinned Android source archive and sequential migration patches. Do not treat a successful source commit or unit test as proof of a deliverable APK: the workflow must pass the full build, APK package/version/signature/alignment checks, and artifact contents must be inspected.
 
-The 0.092 build workflow has had validator and artifact-path defects. Fixes have been committed, but a new successful CI run and verified 0.092 APK artifact are not yet confirmed.
+The 0.093 CI run produced and uploaded a real APK artifact. APK assembly and package/version/signature/alignment checks passed; CI emulator installation succeeded and a launch intent was sent, but the final foreground-activity assertion failed. Therefore foreground launch is not verified and the workflow is marked failed. See docs/VERIFICATION_STATUS_0.093.md for artifact size, SHA-256 and evidence.
 
 ## Current implementation boundary
 
