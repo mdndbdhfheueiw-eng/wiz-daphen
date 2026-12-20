@@ -26,12 +26,14 @@ ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
 tree = ET.parse(manifest)
 app = tree.getroot().find("application")
 ns = "{http://schemas.android.com/apk/res/android}"
-if not any(x.get(ns + "name") == ".AiAssistantHandoffActivity" for x in app.findall("activity")):
-    ET.SubElement(app, "activity", {
+handoff = next((x for x in app.findall("activity")
+                if x.get(ns + "name") == ".AiAssistantHandoffActivity"), None)
+if handoff is None:
+    handoff = ET.SubElement(app, "activity", {
         ns + "name": ".AiAssistantHandoffActivity",
         ns + "exported": "true"
     })
-    filt = ET.SubElement(app.find("activity[@%s='%%s']" % (ns + "name")) if False else app.findall("activity")[-1], "intent-filter")
+    filt = ET.SubElement(handoff, "intent-filter")
     ET.SubElement(filt, "action", {ns + "name": "android.intent.action.SEND"})
     ET.SubElement(filt, "category", {ns + "name": "android.intent.category.DEFAULT"})
     ET.SubElement(filt, "data", {ns + "mimeType": "text/plain"})
