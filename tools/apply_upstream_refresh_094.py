@@ -36,11 +36,6 @@ replacements = {
     "UpstreamTargetTemplateResolverTest.java": {
         "assertEquals(168,count);": "assertEquals(170,count);",
     },
-    "UpstreamTemplatePackTest.java": {
-        "2b4ac9e3472fa969788914af7f439b68aed54f9c": SOURCE_COMMIT,
-        "assertEquals(743,pack.size());assertEquals(17642812L,pack.getTotalBytes());":
-            "assertEquals(748,pack.size());assertEquals(17737094L,pack.getTotalBytes());",
-    },
 }
 for filename, mapping in replacements.items():
     path = test_dir / filename
