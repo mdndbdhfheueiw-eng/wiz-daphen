@@ -56,3 +56,10 @@ The BAT then attempts to download the PowerShell checker from raw.githubusercont
 - Status at last check: queued; no new result yet.
 - Changed smoke check to resolve the package launcher, use `am start -W`, save install/launch/package/activity/logcat/screenshot evidence, and upload evidence with `if: always()`.
 - The fix is committed but not yet verified by a completed workflow run.
+
+## Latest CI launch-diagnostics revision
+- Commit: 4c0abcccd9976981e0e709771c2414b5bd1a1707
+- Run: https://github.com/mdndbdhfheueiw-eng/wiz-daphen/actions/runs/50630250192
+- Status at last check: queued.
+- Follow-up change ensures the launch output, exit code, activity/package dumps, logcat and screenshot are collected before deciding whether launch passed, so a launch failure still leaves diagnostics.
+- Previous run 50630175417 was cancelled by the newer workflow run; it is not a test pass or failure of the APK itself.
