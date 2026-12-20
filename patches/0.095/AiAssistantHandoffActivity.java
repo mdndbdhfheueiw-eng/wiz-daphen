@@ -21,6 +21,7 @@ import android.widget.Toast;
  */
 public final class AiAssistantHandoffActivity extends Activity {
     private EditText preview;
+    private EditText replyInput;
     private int dp(int value) {
         return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
     }
@@ -34,6 +35,7 @@ public final class AiAssistantHandoffActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
         scroll.addView(root);
         setContentView(scroll);
+        acceptIncomingShare(getIntent());
 
         TextView title = new TextView(this);
         title.setText("免费 AI 助手通道");
@@ -91,6 +93,55 @@ public final class AiAssistantHandoffActivity extends Activity {
         returnNote.setTextSize(13);
         returnNote.setPadding(0, dp(14), 0, dp(8));
         root.addView(returnNote);
+
+        TextView replyTitle = new TextView(this);
+        replyTitle.setText("从 AI App 返回的建议");
+        replyTitle.setTextSize(17);
+        replyTitle.setPadding(0, dp(12), 0, dp(8));
+        root.addView(replyTitle);
+
+        replyInput = new EditText(this);
+        replyInput.setGravity(Gravity.TOP | Gravity.START);
+        replyInput.setMinLines(5);
+        replyInput.setText(getSharedPreferences("wvd-pocket-ai", MODE_PRIVATE)
+                .getString("last_ai_handoff_response", ""));
+        root.addView(replyInput, new LinearLayout.LayoutParams(-1, dp(180)));
+
+        Button saveReply = new Button(this);
+        saveReply.setText("保存 AI 回复到本机");
+        saveReply.setAllCaps(false);
+        root.addView(saveReply);
+        saveReply.setOnClickListener(v -> {
+            String response = replyInput.getText().toString();
+            getSharedPreferences("wvd-pocket-ai", MODE_PRIVATE).edit()
+                    .putString("last_ai_handoff_response", response)
+                    .putLong("last_ai_handoff_response_at", System.currentTimeMillis())
+                    .apply();
+            Toast.makeText(this, "AI 回复已保存到本机。", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void acceptIncomingShare(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())
+                || intent.getType() == null || !intent.getType().startsWith("text/plain")) return;
+        CharSequence shared = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (shared == null) return;
+        String response = shared.toString();
+        if (response.length() > 20000) response = response.substring(0, 20000) + "\n[truncated]";
+        getSharedPreferences("wvd-pocket-ai", MODE_PRIVATE).edit()
+                .putString("last_ai_handoff_response", response)
+                .putLong("last_ai_handoff_response_at", System.currentTimeMillis())
+                .apply();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        acceptIncomingShare(intent);
+        if (replyInput != null) {
+            replyInput.setText(getSharedPreferences("wvd-pocket-ai", MODE_PRIVATE)
+                    .getString("last_ai_handoff_response", ""));
+        }
     }
 
     private String buildCurrentPrompt() {
