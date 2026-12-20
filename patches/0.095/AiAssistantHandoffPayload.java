@@ -10,6 +10,7 @@ public final class AiAssistantHandoffPayload {
     private static final Pattern ASSIGNED_SECRET = Pattern.compile(
             "(?i)(api[_-]?key|authorization|bearer|access[_-]?token|refresh[_-]?token|password|secret)(\\s*[:=]\\s*)[^\\s,;]+");
     private static final Pattern OPENAI_STYLE_KEY = Pattern.compile("\\bsk-[A-Za-z0-9_-]{12,}\\b");
+    private static final Pattern BEARER_TOKEN = Pattern.compile("(?i)\\bbearer\\s+[A-Za-z0-9._~+/=-]+");
 
     private AiAssistantHandoffPayload() {}
 
@@ -33,6 +34,7 @@ public final class AiAssistantHandoffPayload {
         if (value == null || value.trim().isEmpty()) return "(none)";
         String filtered = ASSIGNED_SECRET.matcher(value).replaceAll("$1$2[REDACTED]");
         filtered = OPENAI_STYLE_KEY.matcher(filtered).replaceAll("[REDACTED_KEY]");
+        filtered = BEARER_TOKEN.matcher(filtered).replaceAll("Bearer [REDACTED]");
         if (filtered.length() > limit) filtered = filtered.substring(0, limit) + "\n[truncated]";
         return filtered;
     }
