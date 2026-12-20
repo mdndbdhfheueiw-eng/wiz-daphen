@@ -79,6 +79,7 @@ on:
       - 'docs/UPSTREAM_TEMPLATE_MATCHER_0.090.md'
       - 'docs/UPSTREAM_TARGET_INFO_0.091.md'
       - 'docs/UPSTREAM_TARGET_TEMPLATE_RESOLVER_0.092.md'
+      - 'docs/ITEM_IDENTITY_RESOLUTION_0.093.md'
       - 'database/migrations/003_character_combat_resources.sql'
       - 'database/migrations/004_development_journal.sql'
       - 'docs/CHARACTER_COMBAT_RESOURCE_RULES_0.080.md'
@@ -330,7 +331,7 @@ jobs:
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/TaskQueueStore.java
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/TaskQueueActionPolicy.java
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/TaskQueueActionPolicyTest.java
-          grep -q 'DB_VERSION=7' _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
+          grep -q 'DB_VERSION=6' _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
           grep -q 'CREATE TABLE IF NOT EXISTS task_queue' _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
           grep -q 'TEMPLE_REVIVE' _build_source/android-app/app/src/test/java/com/wvdpocket/TaskQueueActionPolicyTest.java
       - name: Validate task queue and verification coordinator
@@ -592,6 +593,7 @@ jobs:
           grep -q 'versionCode 93' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.093'" _build_source/android-app/app/build.gradle
           grep -q 'wiki_item_aliases' "$APP/java/com/wvdpocket/LocalLearningDbHelper.java"
+          grep -q 'DB_VERSION=7' "$APP/java/com/wvdpocket/LocalLearningDbHelper.java"
           grep -q '从游戏截图 OCR 识别道具名称' "$APP/java/com/wvdpocket/FarmPlanActivity.java"
           test -s "$APP/java/com/wvdpocket/ItemIdentityResolver.java"
       - name: Normalize legacy validator version assertion
