@@ -14,16 +14,32 @@ set "WVD_SCRIPT=%TEMP%\Connect-WVDPocket.ps1"
 set "WVD_URL=https://raw.githubusercontent.com/mdndbdhfheueiw-eng/wiz-daphen/codex/fix-emulator-tcg-smoke-0.093/tools/windows-adb/Connect-WVDPocket.ps1"
 
 echo [1/2] Downloading helper script...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; try { Invoke-WebRequest -UseBasicParsing -Uri '%WVD_URL%' -OutFile '%WVD_SCRIPT%'; if (!(Test-Path '%WVD_SCRIPT%')) { throw 'Download did not create the helper file.' }; Write-Host 'Helper downloaded.' -ForegroundColor Green; & '%WVD_SCRIPT%'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } catch { Write-Host ('ERROR: ' + $_.Exception.Message) -ForegroundColor Red; exit 1 }"
-set "WVD_RC=%ERRORLEVEL%"
-
-echo.
-if not "%WVD_RC%"=="0" (
-  echo The connection helper exited with code %WVD_RC%.
-) else (
-  echo The connection helper finished. Check the result above.
+where curl.exe >nul 2>nul
+if errorlevel 1 (
+  echo ERROR: Windows curl.exe was not found. Please send a photo of this window.
+  goto :finish_error
 )
+curl.exe --fail --location --silent --show-error "%WVD_URL%" --output "%WVD_SCRIPT%"
+if errorlevel 1 (
+  echo ERROR: Could not download the helper script. Check the internet connection.
+  goto :finish_error
+)
+if not exist "%WVD_SCRIPT%" (
+  echo ERROR: The helper script file was not created.
+  goto :finish_error
+)
+echo Helper downloaded. Starting it...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%WVD_SCRIPT%"
+set "WVD_RC=%ERRORLEVEL%"
 echo.
-echo Keep this window open and take a photo of any error shown above.
-pause
+if not "%WVD_RC%"=="0" echo The helper reported an error. Read the message above.
+if "%WVD_RC%"=="0" echo The helper finished. Check the result above.
+:finish
+echo.
+echo Press any key to close this window.
+pause >nul
 exit /b %WVD_RC%
+
+:finish_error
+set "WVD_RC=1"
+goto :finish
