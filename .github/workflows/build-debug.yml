@@ -694,19 +694,29 @@ jobs:
             adb shell pm path com.wvdpocket | tee "$EVIDENCE/package-path.txt"
             adb shell cmd package resolve-activity --brief com.wvdpocket 2>&1 | tr -d '\r' | tee "$EVIDENCE/resolve-activity.txt"
             COMPONENT="$(tail -n 1 "$EVIDENCE/resolve-activity.txt")"
-            test -n "$COMPONENT"
+            printf 'Resolved launcher component: %s\\n' "$COMPONENT" > "$EVIDENCE/launcher-component.txt"
+            adb shell dumpsys package com.wvdpocket > "$EVIDENCE/package-dump-before-launch.txt"
             adb shell am force-stop com.wvdpocket
-            adb shell am start -W -n "$COMPONENT" 2>&1 | tee "$EVIDENCE/launch.txt"
-            grep -q '^Status: ok' "$EVIDENCE/launch.txt"
+            set +e
+            adb shell am start -W -n "$COMPONENT" > "$EVIDENCE/launch.txt" 2>&1
+            LAUNCH_RC=$?
+            set -e
+            printf 'am_start_exit_code=%s\\n' "$LAUNCH_RC" > "$EVIDENCE/launch-exit-code.txt"
             sleep 5
-            adb shell dumpsys activity activities > "$EVIDENCE/activities.txt"
-            adb shell dumpsys package com.wvdpocket > "$EVIDENCE/package-dump.txt"
-            adb logcat -d -t 4000 > "$EVIDENCE/logcat.txt"
-            adb exec-out screencap -p > "$EVIDENCE/launch-screen.png"
+            adb shell dumpsys activity activities > "$EVIDENCE/activities.txt" 2>&1 || true
+            adb shell dumpsys package com.wvdpocket > "$EVIDENCE/package-dump.txt" 2>&1 || true
+            adb logcat -d -t 4000 > "$EVIDENCE/logcat.txt" 2>&1 || true
+            adb exec-out screencap -p > "$EVIDENCE/launch-screen.png" 2> "$EVIDENCE/screenshot-error.txt" || true
             grep -E 'mResumedActivity|topResumedActivity' "$EVIDENCE/activities.txt" > "$EVIDENCE/foreground-activity.txt" || true
+            if [ "$LAUNCH_RC" -ne 0 ] || ! grep -q '^Status: ok' "$EVIDENCE/launch.txt"; then
+              echo "ERROR: Android did not confirm a successful launcher start."
+              cat "$EVIDENCE/launch.txt"
+              echo "Diagnostic evidence will be uploaded."
+              exit 1
+            fi
             if ! grep -Fq 'com.wvdpocket' "$EVIDENCE/foreground-activity.txt"; then
               echo "ERROR: launcher command returned but WVD Pocket was not confirmed as resumed."
-              echo "Evidence files and screenshot are uploaded by the following always-run step."
+              echo "Diagnostic evidence will be uploaded."
               exit 1
             fi
             echo "Foreground activity verified: $COMPONENT"
