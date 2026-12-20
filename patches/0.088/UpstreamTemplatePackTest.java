@@ -9,8 +9,8 @@ public class UpstreamTemplatePackTest {
   java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[8192];int n;
   while((n=in.read(b))>0)out.write(b,0,n);in.close();
   UpstreamTemplatePack pack=UpstreamTemplatePack.parse(new String(out.toByteArray(),java.nio.charset.StandardCharsets.UTF_8));
-  assertEquals("2b4ac9e3472fa969788914af7f439b68aed54f9c",pack.getSourceCommit());
-  assertEquals(743,pack.size());assertEquals(17642812L,pack.getTotalBytes());
+  assertEquals("10788dd0ed2c78e4d2df4931df7cdb4cbfaf30d8",pack.getSourceCommit());
+  assertEquals(748,pack.size());assertEquals(17737094L,pack.getTotalBytes());
   assertNotNull(pack.get("common/chest.png"));assertNotNull(pack.get("common/spellskill/char/0 面具.png"));
  }
  @Test public void rejectsPathTraversalAndDuplicateEntries()throws Exception{
