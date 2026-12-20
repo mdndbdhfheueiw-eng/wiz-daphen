@@ -8,7 +8,7 @@ image_root = source / "resources/images"
 assert image_root.is_dir(), "upstream image directory missing"
 files = sorted(p for p in image_root.rglob("*.png") if p.is_file())
 total = sum(p.stat().st_size for p in files)
-assert len(files) == 748, f"expected 743 upstream PNGs, got {len(files)}"
+assert len(files) == 748, f"expected 748 upstream PNGs, got {len(files)}"
 assert total == 17737094, f"unexpected upstream image byte count: {total}"
 app = Path("_build_source/android-app/app/src/main")
 asset_root = app / "assets/upstream"
