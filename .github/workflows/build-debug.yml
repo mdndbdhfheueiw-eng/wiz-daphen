@@ -650,6 +650,10 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          # GitHub-hosted runners may lack KVM; the emulator then starts with
+          # -accel off. Android Emulator requires explicit opt-in to TCG software CPU emulation.
+          env:
+            ANDROID_I_WANT_MY_TCG: "yes"
           script: |
             APK="$GITHUB_WORKSPACE/_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk"
             adb install "$APK"
