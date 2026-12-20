@@ -23,6 +23,14 @@ public class ItemIdentityResolverTest {
         assertEquals(ItemIdentityResolver.Status.MATCHED,r.status);
         assertEquals("user_verified_alias",r.best.matchedBy);
     }
+    @Test public void userConfirmedAliasCanDisambiguateDuplicateCanonicalName(){
+        ItemIdentityResolver.Candidate confirmed=c("a","item","治疗药","", "治疗药水");
+        ItemIdentityResolver.Candidate other=c("b","material","治疗药水","");
+        ItemIdentityResolver.Result r=ItemIdentityResolver.resolve("治疗药水",Arrays.asList(confirmed,other));
+        assertEquals(ItemIdentityResolver.Status.MATCHED,r.status);
+        assertEquals("a",r.best.candidate.internalKey);
+        assertEquals("user_verified_alias",r.best.matchedBy);
+    }
     @Test public void sameNameAcrossCategoriesIsAmbiguous(){
         ItemIdentityResolver.Result r=ItemIdentityResolver.resolve("魔石",Arrays.asList(c("item:a","item","魔石",""),c("material:b","material","魔石","")));
         assertEquals(ItemIdentityResolver.Status.AMBIGUOUS,r.status);
