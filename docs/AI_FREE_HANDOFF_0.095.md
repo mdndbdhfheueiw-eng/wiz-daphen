@@ -8,6 +8,7 @@ The user explicitly requires using the free quota in the official ChatGPT and Cl
 - The prompt is editable and is filtered for common key/token/password patterns before sharing.
 - Android Sharesheet allows the user to choose an installed ChatGPT or Claude app if it appears as a supported text-sharing target.
 - A copy-to-clipboard fallback is available.
+- WVD Pocket registers as an Android text-share target. A user can share a ChatGPT/Claude response back to WVD Pocket, where it is saved locally; manual paste and save are also available.
 - The user reviews and sends the content inside the official app, then copies the answer back manually.
 
 ## Explicit limitations
