@@ -665,6 +665,17 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='93' versionName='0.093'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
+      - name: Stage APK artifact
+        run: |
+          mkdir -p artifacts
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.093.apk
+          sha256sum artifacts/WVDPocket-debug-0.093.apk | tee artifacts/WVDPocket-debug-0.093.apk.sha256
+      - name: Upload verified APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WVDPocket-debug-0.093
+          path: artifacts/WVDPocket-debug-0.093.apk*
+          retention-days: 30
       - name: Install and launch APK in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -679,14 +690,3 @@ jobs:
         # GitHub-hosted runners may lack KVM; -accel off requires explicit TCG opt-in.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
-      - name: Stage APK artifact
-        run: |
-          mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.093.apk
-          sha256sum artifacts/WVDPocket-debug-0.093.apk | tee artifacts/WVDPocket-debug-0.093.apk.sha256
-      - name: Upload verified APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: WVDPocket-debug-0.093
-          path: artifacts/WVDPocket-debug-0.093.apk*
-          retention-days: 30
