@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.092 APK
+name: Build WVD Pocket 0.093 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -50,6 +50,9 @@ on:
       - 'patches/0.091/**'
       - 'patches/0.091/UpstreamTargetInfoTest.java'
       - 'patches/0.092/**'
+      - 'patches/0.093/**'
+      - 'database/migrations/005_item_identity_aliases.sql'
+      - 'tools/apply_item_identity_093.py'
       - 'tools/apply_resource_ocr_081.py'
       - 'tools/apply_resource_ocr_082.py'
       - 'tools/apply_development_journal_083.py'
@@ -327,7 +330,7 @@ jobs:
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/TaskQueueStore.java
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/TaskQueueActionPolicy.java
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/TaskQueueActionPolicyTest.java
-          grep -q 'DB_VERSION=6' _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
+          grep -q 'DB_VERSION=7' _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
           grep -q 'CREATE TABLE IF NOT EXISTS task_queue' _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
           grep -q 'TEMPLE_REVIVE' _build_source/android-app/app/src/test/java/com/wvdpocket/TaskQueueActionPolicyTest.java
       - name: Validate task queue and verification coordinator
@@ -579,6 +582,18 @@ jobs:
           grep -q 'class UpstreamTargetTemplateResolver' "$APP/java/com/wvdpocket/UpstreamTargetTemplateResolver.java"
           grep -q 'versionCode 92' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.092'" _build_source/android-app/app/build.gradle
+      - name: Install name-first item identity resolver and screenshot OCR 0.093
+        run: |
+          python3 tools/apply_item_identity_093.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.ItemIdentityResolverTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          grep -q 'versionCode 93' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.093'" _build_source/android-app/app/build.gradle
+          grep -q 'wiki_item_aliases' "$APP/java/com/wvdpocket/LocalLearningDbHelper.java"
+          grep -q '从游戏截图 OCR 识别道具名称' "$APP/java/com/wvdpocket/FarmPlanActivity.java"
+          test -s "$APP/java/com/wvdpocket/ItemIdentityResolver.java"
       - name: Normalize legacy validator version assertion
         run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
@@ -610,6 +625,8 @@ jobs:
         run: |
           test -f _build_source/android-app/app/src/main/java/com/wvdpocket/FarmPlanActivity.java
           grep -q "farm_targets" _build_source/android-app/app/src/main/java/com/wvdpocket/LocalLearningDbHelper.java
+          grep -q "识别名称并匹配图鉴" _build_source/android-app/app/src/main/java/com/wvdpocket/FarmPlanActivity.java
+          test -f _build_source/android-app/app/src/main/java/com/wvdpocket/ItemIdentityResolver.java
           test -f _build_source/android-app/app/src/test/java/com/wvdpocket/FarmPlanEngineTest.java
       - name: Validate MediaProjection single-use guard
         run: |
@@ -639,7 +656,7 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='92' versionName='0.092'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='93' versionName='0.093'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Install and launch APK in Android emulator
@@ -652,22 +669,18 @@ jobs:
           disable-animations: true
           script: |
 
-            APK="$GITHUB_WORKSPACE/_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk"
-            adb install "$APK"
-            adb shell monkey -p com.wvdpocket 1
-            sleep 8
-            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -F 'com.wvdpocket'
+            APK="$GITHUB_WORKSPACE/_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk"; test -s "$APK"; adb install "$APK"; adb shell monkey -p com.wvdpocket 1; sleep 8; adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -F 'com.wvdpocket'
         # GitHub-hosted runners may lack KVM; -accel off requires explicit TCG opt-in.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.092.apk
-          sha256sum artifacts/WVDPocket-debug-0.092.apk | tee artifacts/WVDPocket-debug-0.092.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.093.apk
+          sha256sum artifacts/WVDPocket-debug-0.093.apk | tee artifacts/WVDPocket-debug-0.093.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.092
-          path: artifacts/WVDPocket-debug-0.092.apk*
+          name: WVDPocket-debug-0.093
+          path: artifacts/WVDPocket-debug-0.093.apk*
           retention-days: 30
