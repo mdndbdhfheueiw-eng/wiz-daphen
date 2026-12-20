@@ -91,6 +91,10 @@ on:
       - '.github/workflows/build-debug.yml'
   workflow_dispatch:
 
+concurrency:
+  group: wvd-pocket-android-build
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
