@@ -4,7 +4,7 @@ import android.app.Activity;import android.os.Bundle;import android.content.Cont
 public final class FarmPlanActivity extends Activity{
  private static final int REQUEST_ITEM_IMAGE=9401;
  private LocalLearningDbHelper helper;private WikiCatalogStore catalog;private EditText itemName,target,current,slots,sourceId;private CheckBox inventoryKnown,unlocked,available,verified,storyChoice,purchaseAuthorized;private Spinner sourceType,candidateSpinner;private TextView result;
- private String resolvedItemKey,resolvedQuery;private ItemIdentityResolver.Result lastResolution;private final List<ItemIdentityResolver.RankedCandidate> selectable=new ArrayList<>();
+ private String resolvedItemKey,resolvedQuery,lastResolutionQuery;private ItemIdentityResolver.Result lastResolution;private final List<ItemIdentityResolver.RankedCandidate> selectable=new ArrayList<>();
  private final String[] types={"UNKNOWN","MONSTER_DROP","CHEST","GATHERING","QUEST","PURCHASE","EXCHANGE","CRAFT"};
  @Override protected void onCreate(Bundle state){super.onCreate(state);helper=new LocalLearningDbHelper(this);catalog=new WikiCatalogStore(this);ScrollView scroll=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,24,24,24);scroll.addView(root);
   TextView title=new TextView(this);title.setText("按名称设置指定道具目标");title.setTextSize(22);root.addView(title);
@@ -25,13 +25,13 @@ public final class FarmPlanActivity extends Activity{
  private CheckBox check(LinearLayout root,String text,boolean checked){CheckBox c=new CheckBox(this);c.setText(text);c.setChecked(checked);root.addView(c);return c;}
  private int number(EditText e){try{return Integer.parseInt(e.getText().toString().trim());}catch(Exception x){return -1;}}
  private void resolveName(){
-  resolvedItemKey=null;resolvedQuery=null;String query=itemName.getText().toString();lastResolution=catalog.resolveName(query);selectable.clear();
+  resolvedItemKey=null;resolvedQuery=null;String query=itemName.getText().toString();lastResolutionQuery=query;lastResolution=catalog.resolveName(query);selectable.clear();
   if(lastResolution.status==ItemIdentityResolver.Status.MATCHED){resolvedItemKey=lastResolution.best.candidate.internalKey;resolvedQuery=query;result.setText("唯一匹配成功： "+lastResolution.best.candidate.displayName()+"\n内部目录键："+resolvedItemKey+"\n匹配分数："+lastResolution.best.score+"\n来源："+lastResolution.best.candidate.sourceId+"\n注意：来源数据仍需游戏内核验；未发现可靠原始 ID 时不会伪造。");}
   else if(lastResolution.status==ItemIdentityResolver.Status.AMBIGUOUS){for(ItemIdentityResolver.RankedCandidate r:lastResolution.ranked){if(r.score>=0.65d&&selectable.size()<20)selectable.add(r);}List<String> labels=new ArrayList<>();labels.add("请选择正确的物品候选…");for(ItemIdentityResolver.RankedCandidate r:selectable)labels.add(r.candidate.displayName()+" ["+r.candidate.category+"] · "+String.format(Locale.ROOT,"%.2f",r.score));candidateSpinner.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,labels));result.setText("名称存在歧义，尚未绑定目标。请选择正确类别/名称后再按“确认当前候选”。\n候选数："+selectable.size());}
   else result.setText("图鉴中未找到可靠候选。不会生成目标 ID，也不会启动刷取。请先同步 Wiki 或补充经确认的别名。");
  }
  private void confirmCandidate(){
-  int index=candidateSpinner.getSelectedItemPosition()-1;if(lastResolution==null||lastResolution.status!=ItemIdentityResolver.Status.AMBIGUOUS||index<0||index>=selectable.size()){result.setText("当前没有可确认的歧义候选。");return;}
+  int index=candidateSpinner.getSelectedItemPosition()-1;if(lastResolution==null||lastResolution.status!=ItemIdentityResolver.Status.AMBIGUOUS||lastResolutionQuery==null||!lastResolutionQuery.equals(itemName.getText().toString())||index<0||index>=selectable.size()){result.setText("当前没有可确认的歧义候选。");return;}
   ItemIdentityResolver.Candidate c=selectable.get(index).candidate;resolvedItemKey=c.internalKey;resolvedQuery=itemName.getText().toString();catalog.addUserConfirmedAlias(c.internalKey,itemName.getText().toString(),"user_confirmed");
   result.setText("已由你确认名称映射： "+c.displayName()+"\n本地目录键："+resolvedItemKey+"\n该名称已保存为用户确认别名。仍需独立核验游戏内物品身份。");
  }
