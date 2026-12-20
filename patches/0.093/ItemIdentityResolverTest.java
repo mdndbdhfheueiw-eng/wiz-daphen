@@ -42,7 +42,7 @@ public class ItemIdentityResolverTest {
     }
     @Test public void fuzzyNearTieIsNotAutoMatched(){
         ItemIdentityResolver.Result r=ItemIdentityResolver.resolve("治疗药水",Arrays.asList(c("a","item","治疗药剂",""),c("b","item","治疗药水剂","")));
-        assertNotEquals(ItemIdentityResolver.Status.MATCHED,r.status);
+        assertTrue(r.status!=ItemIdentityResolver.Status.MATCHED);
     }
     @Test public void missingNativeIdDoesNotBlockInternalIdentity(){
         ItemIdentityResolver.Candidate c=c("item:名称:无原始ID","item","测试道具","",new String[0]);
