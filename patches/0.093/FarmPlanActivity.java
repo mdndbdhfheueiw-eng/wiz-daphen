@@ -27,11 +27,11 @@ public final class FarmPlanActivity extends Activity{
  private void resolveName(){
   resolvedItemKey=null;String query=itemName.getText().toString();lastResolution=catalog.resolveName(query);selectable.clear();
   if(lastResolution.status==ItemIdentityResolver.Status.MATCHED){resolvedItemKey=lastResolution.best.candidate.internalKey;result.setText("唯一匹配成功： "+lastResolution.best.candidate.displayName()+"\n内部目录键："+resolvedItemKey+"\n匹配分数："+lastResolution.best.score+"\n来源："+lastResolution.best.candidate.sourceId+"\n注意：来源数据仍需游戏内核验；未发现可靠原始 ID 时不会伪造。");}
-  else if(lastResolution.status==ItemIdentityResolver.Status.AMBIGUOUS){selectable.addAll(lastResolution.ranked);List<String> labels=new ArrayList<>();for(ItemIdentityResolver.RankedCandidate r:selectable)labels.add(r.candidate.displayName()+" ["+r.candidate.category+"] · "+String.format(Locale.ROOT,"%.2f",r.score));candidateSpinner.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,labels));result.setText("名称存在歧义，尚未绑定目标。请选择正确类别/名称后再按“确认当前候选”。\n候选数："+selectable.size());}
+  else if(lastResolution.status==ItemIdentityResolver.Status.AMBIGUOUS){for(ItemIdentityResolver.RankedCandidate r:lastResolution.ranked){if(r.score>=0.65d&&selectable.size()<20)selectable.add(r);}List<String> labels=new ArrayList<>();labels.add("请选择正确的物品候选…");for(ItemIdentityResolver.RankedCandidate r:selectable)labels.add(r.candidate.displayName()+" ["+r.candidate.category+"] · "+String.format(Locale.ROOT,"%.2f",r.score));candidateSpinner.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,labels));result.setText("名称存在歧义，尚未绑定目标。请选择正确类别/名称后再按“确认当前候选”。\n候选数："+selectable.size());}
   else result.setText("图鉴中未找到可靠候选。不会生成目标 ID，也不会启动刷取。请先同步 Wiki 或补充经确认的别名。");
  }
  private void confirmCandidate(){
-  int index=candidateSpinner.getSelectedItemPosition();if(lastResolution==null||lastResolution.status!=ItemIdentityResolver.Status.AMBIGUOUS||index<0||index>=selectable.size()){result.setText("当前没有可确认的歧义候选。");return;}
+  int index=candidateSpinner.getSelectedItemPosition()-1;if(lastResolution==null||lastResolution.status!=ItemIdentityResolver.Status.AMBIGUOUS||index<0||index>=selectable.size()){result.setText("当前没有可确认的歧义候选。");return;}
   ItemIdentityResolver.Candidate c=selectable.get(index).candidate;resolvedItemKey=c.internalKey;catalog.addUserConfirmedAlias(c.internalKey,itemName.getText().toString(),"user_confirmed");
   result.setText("已由你确认名称映射： "+c.displayName()+"\n本地目录键："+resolvedItemKey+"\n该名称已保存为用户确认别名。仍需独立核验游戏内物品身份。");
  }
