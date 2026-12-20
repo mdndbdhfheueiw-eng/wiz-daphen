@@ -685,8 +685,39 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: |
-
-            APK="$GITHUB_WORKSPACE/_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk"; test -s "$APK"; adb install "$APK"; adb shell monkey -p com.wvdpocket 1; sleep 8; adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -F 'com.wvdpocket'
+            set -euo pipefail
+            EVIDENCE="$GITHUB_WORKSPACE/ci-emulator-evidence"
+            mkdir -p "$EVIDENCE"
+            APK="$GITHUB_WORKSPACE/_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk"
+            test -s "$APK"
+            adb install -r "$APK" 2>&1 | tee "$EVIDENCE/install.txt"
+            adb shell pm path com.wvdpocket | tee "$EVIDENCE/package-path.txt"
+            adb shell cmd package resolve-activity --brief com.wvdpocket 2>&1 | tr -d '\r' | tee "$EVIDENCE/resolve-activity.txt"
+            COMPONENT="$(tail -n 1 "$EVIDENCE/resolve-activity.txt")"
+            test -n "$COMPONENT"
+            adb shell am force-stop com.wvdpocket
+            adb shell am start -W -n "$COMPONENT" 2>&1 | tee "$EVIDENCE/launch.txt"
+            grep -q '^Status: ok' "$EVIDENCE/launch.txt"
+            sleep 5
+            adb shell dumpsys activity activities > "$EVIDENCE/activities.txt"
+            adb shell dumpsys package com.wvdpocket > "$EVIDENCE/package-dump.txt"
+            adb logcat -d -t 4000 > "$EVIDENCE/logcat.txt"
+            adb exec-out screencap -p > "$EVIDENCE/launch-screen.png"
+            grep -E 'mResumedActivity|topResumedActivity' "$EVIDENCE/activities.txt" > "$EVIDENCE/foreground-activity.txt" || true
+            if ! grep -Fq 'com.wvdpocket' "$EVIDENCE/foreground-activity.txt"; then
+              echo "ERROR: launcher command returned but WVD Pocket was not confirmed as resumed."
+              echo "Evidence files and screenshot are uploaded by the following always-run step."
+              exit 1
+            fi
+            echo "Foreground activity verified: $COMPONENT"
         # GitHub-hosted runners may lack KVM; -accel off requires explicit TCG opt-in.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
+      - name: Upload emulator launch evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WVDPocket-ci-emulator-evidence
+          path: ci-emulator-evidence/
+          if-no-files-found: warn
+          retention-days: 14
