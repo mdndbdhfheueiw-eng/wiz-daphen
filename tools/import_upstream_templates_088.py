@@ -1,6 +1,6 @@
 from pathlib import Path
 import hashlib, json, shutil, sys, subprocess
-SOURCE_COMMIT = "2b4ac9e3472fa969788914af7f439b68aed54f9c"
+SOURCE_COMMIT = "10788dd0ed2c78e4d2df4931df7cdb4cbfaf30d8"
 source = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path("_upstream_wvd").resolve()
 actual_commit = subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip()
 assert actual_commit == SOURCE_COMMIT, f"unexpected upstream commit: {actual_commit}"
@@ -8,8 +8,8 @@ image_root = source / "resources/images"
 assert image_root.is_dir(), "upstream image directory missing"
 files = sorted(p for p in image_root.rglob("*.png") if p.is_file())
 total = sum(p.stat().st_size for p in files)
-assert len(files) == 743, f"expected 743 upstream PNGs, got {len(files)}"
-assert total == 17642812, f"unexpected upstream image byte count: {total}"
+assert len(files) == 748, f"expected 743 upstream PNGs, got {len(files)}"
+assert total == 17737094, f"unexpected upstream image byte count: {total}"
 app = Path("_build_source/android-app/app/src/main")
 asset_root = app / "assets/upstream"
 if asset_root.exists():
