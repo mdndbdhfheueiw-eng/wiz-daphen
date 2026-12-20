@@ -10,7 +10,7 @@ import java.util.Locale;
 /** Name-to-catalog identity matching. It never invents or claims a game-native item ID. */
 public final class ItemIdentityResolver {
     public enum Status { MATCHED, AMBIGUOUS, NOT_FOUND }
-    public static final double AUTO_MATCH_THRESHOLD = 0.90d;
+    public static final double AUTO_MATCH_THRESHOLD = 1.0d;
     public static final double MIN_RUNNER_UP_MARGIN = 0.12d;
 
     public static final class Candidate {
@@ -67,6 +67,7 @@ public final class ItemIdentityResolver {
         });
         if(ranked.isEmpty())return new Result(Status.NOT_FOUND,null,0d,ranked);
         RankedCandidate top=ranked.get(0);
+        if(top.score<0.65d)return new Result(Status.NOT_FOUND,null,0d,ranked);
         double second=ranked.size()>1?ranked.get(1).score:0d;
         double margin=top.score-second;
         if(top.score>=AUTO_MATCH_THRESHOLD&&margin>=MIN_RUNNER_UP_MARGIN)
