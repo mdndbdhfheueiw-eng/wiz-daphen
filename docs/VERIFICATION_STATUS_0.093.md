@@ -48,3 +48,11 @@ The BAT then attempts to download the PowerShell checker from raw.githubusercont
 - Extracted APK: `WVDPocket-debug-0.093.apk`, 65,134,510 bytes.
 - Extracted APK SHA-256: `a0513d60d82fb56bc32d33b74f4cfa730ef87600028fdc0039da3d414a46fc3d`.
 - File identification recognizes it as an Android package (APK). This confirms the deliverable file exists; it does not establish a successful foreground launch or real-phone compatibility.
+
+
+## Follow-up CI diagnostic fix
+- Commit: d71e84c19431c3aaa7ddf626ab4925b668608edc
+- Run: https://github.com/mdndbdhfheueiw-eng/wiz-daphen/actions/runs/50630175417
+- Status at last check: queued; no new result yet.
+- Changed smoke check to resolve the package launcher, use `am start -W`, save install/launch/package/activity/logcat/screenshot evidence, and upload evidence with `if: always()`.
+- The fix is committed but not yet verified by a completed workflow run.
