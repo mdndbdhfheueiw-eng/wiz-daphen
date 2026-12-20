@@ -1,0 +1,42 @@
+# 0.093 verification ledger (2026-12-20)
+
+## CI run
+- Run: https://github.com/mdndbdhfheueiw-eng/wiz-daphen/actions/runs/50576149333
+- Run ID: 50576149333
+- Job: 156058876378 (build-debug-apk)
+- Commit: cc5a021420ea4247fddc21d3acc0504b1b072726
+- Overall: FAILURE
+
+## Passed
+- Project validation and policy/unit-test steps shown in Actions job completed successfully.
+- Assemble Android debug APK: passed.
+- APK package/version/signature/alignment verification: passed.
+- Stage and upload artifact: passed.
+- CI emulator streamed install: `Performing Streamed Install`, `Success`.
+- CI emulator launch intent: `Events injected: 1`.
+
+## Failed / inconclusive
+- Final shell check searched `dumpsys activity activities` output for exact `com.wvdpocket` text and returned exit code 1.
+- This does not prove app launch failed; it proves the specific foreground-activity assertion did not match.
+- No screenshot, package state, logcat crash report or alternative activity evidence was captured in that final step.
+- Do not call the CI run fully successful or claim foreground launch verified.
+
+## Artifact
+- Name: WVDPocket-debug-0.093
+- Artifact ID: 17345821184
+- Size: 40,887,512 bytes
+- SHA-256: a24043312c43b8c107a766e18dc647c14a700533d444c25e9d0e1dffcde787a6
+- Expires: 2027-01-19
+- Download from the Actions run page's Artifacts section.
+
+## Not tested
+- User Vivo V2361GA / Android 14 USB or wireless ADB in the current session.
+- APK installation or launch on user's phone.
+- Real WIZ Daphne game screen capture, OCR, input, farming, combat or revival.
+- Windows Steam adapter.
+- Local database initialization/readback and GitHub synchronization.
+
+## Important ADB note
+The user ran the read-only BAT helper. Its output ended at:
+`ERROR: * daemon not running; starting now at tcp:5037`
+The BAT then attempts to download the PowerShell checker from raw.githubusercontent.com. The script itself checks the preinstalled ADB path under %LOCALAPPDATA%\WVDPocket\platform-tools. This run produced no device list and is not evidence that the phone is offline. Avoid asking the user to pair again or toggle USB settings without new evidence.
