@@ -32,9 +32,9 @@ public final class AiAssistantHandoffPayload {
 
     private static String safe(String value, int limit) {
         if (value == null || value.trim().isEmpty()) return "(none)";
-        String filtered = ASSIGNED_SECRET.matcher(value).replaceAll("$1$2[REDACTED]");
+        String filtered = BEARER_TOKEN.matcher(value).replaceAll("Bearer [REDACTED]");
+        filtered = ASSIGNED_SECRET.matcher(filtered).replaceAll("$1$2[REDACTED]");
         filtered = OPENAI_STYLE_KEY.matcher(filtered).replaceAll("[REDACTED_KEY]");
-        filtered = BEARER_TOKEN.matcher(filtered).replaceAll("Bearer [REDACTED]");
         if (filtered.length() > limit) filtered = filtered.substring(0, limit) + "\n[truncated]";
         return filtered;
     }
