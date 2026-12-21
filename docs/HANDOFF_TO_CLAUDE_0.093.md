@@ -82,3 +82,12 @@ Never merge these states into a single “working” claim. Keep raw logs and sc
 - Status at last check: queued.
 - Follow-up change ensures the launch output, exit code, activity/package dumps, logcat and screenshot are collected before deciding whether launch passed, so a launch failure still leaves diagnostics.
 - Previous run 50630175417 was cancelled by the newer workflow run; it is not a test pass or failure of the APK itself.
+
+
+## 0.094 GPT / Claude free-account handoff
+- New Android page: `AssistantBridgeActivity`, linked from Settings in `PocketHomeActivity`.
+- Uses official ChatGPT and Claude URLs via Android ACTION_VIEW and a system ACTION_SEND chooser for a project handoff prompt.
+- This is intentionally user-mediated and uses the user's own free account quota. It is NOT an API integration and cannot run model responses in the background.
+- No API keys, passwords, cookies, or account tokens are embedded or stored.
+- CI must verify manifest registration, versionCode 94 / versionName 0.094, APK assembly/signature/alignment, and emulator launcher evidence.
+- Do not call this a working GPT/Claude in-app channel until a user confirms opening the target app/browser on a physical device.
