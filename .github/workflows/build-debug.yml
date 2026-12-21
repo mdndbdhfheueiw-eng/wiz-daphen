@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.093 APK
+name: Build WVD Pocket 0.094 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -51,6 +51,9 @@ on:
       - 'patches/0.091/UpstreamTargetInfoTest.java'
       - 'patches/0.092/**'
       - 'patches/0.093/**'
+      - 'patches/0.094/**'
+      - 'tools/apply_assistant_bridge_094.py'
+      - 'docs/AI_FREE_ACCOUNT_BRIDGE_0.094.md'
       - 'database/migrations/005_item_identity_aliases.sql'
       - 'tools/apply_item_identity_093.py'
       - 'tools/apply_resource_ocr_081.py'
@@ -600,6 +603,15 @@ jobs:
           grep -q 'DB_VERSION=7' "$APP/java/com/wvdpocket/LocalLearningDbHelper.java"
           grep -q '从游戏截图 OCR 识别道具名称' "$APP/java/com/wvdpocket/FarmPlanActivity.java"
           test -s "$APP/java/com/wvdpocket/ItemIdentityResolver.java"
+      - name: Install free-account GPT and Claude handoff 0.094
+        run: |
+          python3 tools/apply_assistant_bridge_094.py
+          APP=_build_source/android-app/app/src/main
+          test -s "$APP/java/com/wvdpocket/AssistantBridgeActivity.java"
+          grep -q 'AssistantBridgeActivity.class' "$APP/java/com/wvdpocket/PocketHomeActivity.java"
+          grep -q '.AssistantBridgeActivity' "$APP/AndroidManifest.xml"
+          grep -q 'versionCode 94' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.094'" _build_source/android-app/app/build.gradle
       - name: Normalize legacy validator version assertion
         run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
@@ -662,18 +674,18 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='93' versionName='0.093'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='94' versionName='0.094'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.093.apk
-          sha256sum artifacts/WVDPocket-debug-0.093.apk | tee artifacts/WVDPocket-debug-0.093.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.094.apk
+          sha256sum artifacts/WVDPocket-debug-0.093.apk | tee artifacts/WVDPocket-debug-0.094.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.093
+          name: WVDPocket-debug-0.094
           path: artifacts/WVDPocket-debug-0.093.apk*
           retention-days: 30
       - name: Install and launch APK in Android emulator
