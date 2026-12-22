@@ -50,7 +50,7 @@ public class UpstreamTaskBehaviorProfileTest {
         assertEquals(2, callbacks);
         assertTrue(floorChecks > 0);
         assertTrue(returnFlows > 0);
-        assertTrue(dialogHooks > 0);
-        assertTrue(stopHooks > 0);
+        assertEquals(0, dialogHooks);
+        assertEquals(0, stopHooks);
     }
 }
