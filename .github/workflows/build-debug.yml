@@ -52,6 +52,9 @@ on:
       - 'patches/0.092/**'
       - 'patches/0.093/**'
       - 'patches/0.094/**'
+      - 'patches/0.096/**'
+      - 'tools/apply_task_behavior_profile_096.py'
+      - 'docs/UPSTREAM_TASK_BEHAVIOR_PROFILE_0.096.md'
       - 'tools/apply_assistant_bridge_094.py'
       - 'docs/AI_FREE_ACCOUNT_BRIDGE_0.094.md'
       - 'database/migrations/005_item_identity_aliases.sql'
@@ -612,6 +615,17 @@ jobs:
           grep -q '.AssistantBridgeActivity' "$APP/AndroidManifest.xml"
           grep -q 'versionCode 94' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.094'" _build_source/android-app/app/build.gradle
+      - name: Preserve all upstream task behavior hooks 0.096
+        run: |
+          python3 tools/apply_task_behavior_profile_096.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.UpstreamTaskBehaviorProfileTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          test -s "$APP/java/com/wvdpocket/UpstreamTaskBehaviorProfile.java"
+          grep -q 'METADATA_COMPLETE_NOT_EXECUTABLE' "$APP/java/com/wvdpocket/UpstreamTaskBehaviorProfile.java"
+          grep -q 'versionCode 96' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.096'" _build_source/android-app/app/build.gradle
       - name: Normalize legacy validator version assertion
         run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
@@ -674,19 +688,19 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='94' versionName='0.094'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='96' versionName='0.096'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.094.apk
-          sha256sum artifacts/WVDPocket-debug-0.093.apk | tee artifacts/WVDPocket-debug-0.094.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.096.apk
+          sha256sum artifacts/WVDPocket-debug-0.096.apk | tee artifacts/WVDPocket-debug-0.096.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.094
-          path: artifacts/WVDPocket-debug-0.093.apk*
+          name: WVDPocket-debug-0.096
+          path: artifacts/WVDPocket-debug-0.096.apk*
           retention-days: 30
       - name: Install and launch APK in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
