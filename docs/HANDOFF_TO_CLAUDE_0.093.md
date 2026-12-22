@@ -91,3 +91,12 @@ Never merge these states into a single “working” claim. Keep raw logs and sc
 - No API keys, passwords, cookies, or account tokens are embedded or stored.
 - CI must verify manifest registration, versionCode 94 / versionName 0.094, APK assembly/signature/alignment, and emulator launcher evidence.
 - Do not call this a working GPT/Claude in-app channel until a user confirms opening the target app/browser on a physical device.
+
+
+## 7. Audited Android task-port bundle (2026-12-22)
+- Repository folder: `mobile-port/` (catalogue, per-task index, route opcode map, GPL-3.0 license, README and handoff).
+- Export artifact workflow: https://github.com/mdndbdhfheueiw-eng/wiz-daphen/actions/runs/50952399345
+- Artifact: `WVDPocket-Android-Task-Port-2026-12-22`, ID `17502078583`; export job passed catalogue and safety-boundary validation.
+- Bundle ZIP contains 57 files, including patches 0.084–0.093, task catalogue and related port documents. SHA-256 of downloaded outer artifact ZIP: `56cf3946953245359bc95b0a83089f55d04d0767ce15f712bf21fd0b782af354`.
+- Counts validated in CI: 62 tasks, 168 target points, 150 route rows. This validates imported task data and bundle integrity, NOT live executable parity.
+- Critical boundary remains unchanged: `UpstreamTaskDefinition.isExecutable() == false` and `UpstreamRouteTransitionPlanner.Plan.mayDispatch() == false`. The Android action executor and post-action verification loop are not yet wired. Do not describe all 62 tasks as executable.
