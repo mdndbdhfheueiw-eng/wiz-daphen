@@ -5,7 +5,7 @@ This patch is the next incremental port layer on the existing 0.093 branch. It d
 ## What changed
 - Adds a lossless behavior profile for each upstream `quest.json` entry.
 - Preserves and classifies `_FloorCheck`, `_RTT`, `_SPECIALDIALOGOPTION`, `_SPECIALFORCESTOPINGSYMBOL`, `_SPECIALJUNK`, `_SPECIALJUNK_CALLBACK`, `_TARGETINFOLIST`, and `_EOT`.
-- Retains the complete raw task object and enumerates any source fields not yet classified, preventing silent field loss as upstream adds metadata.
+- Retains the complete raw task object and enumerates any source fields not yet classified, preventing silent field loss as upstream adds metadata. The pinned 62-task catalogue currently contains 9 floor checks, 13 return-to-town flows and 2 special-junk callbacks; it has 0 per-task `_SPECIALDIALOGOPTION` and 0 `_SPECIALFORCESTOPINGSYMBOL` values, so these optional hooks remain recognized but are not falsely reported as populated.
 - Adds a 62-task fixture test and checks that the two special-junk callbacks remain present.
 
 ## Honest boundary
