@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "description": "Lossless desktop route semantics inventory; these are planning opcodes, not executable input commands.",
+  "levels": {
+    "town": [
+      "world",
+      "EOT"
+    ],
+    "worldmap": [
+      "<destination-template>"
+    ],
+    "L1": [
+      "<floor-or-entrance-template>"
+    ],
+    "L2": [
+      "<floor-or-entrance-template>"
+    ]
+  },
+  "known_state_markers": [
+    "dungFlag",
+    "EoTreturn",
+    "worldmapflag",
+    "openworldmap",
+    "returntotown",
+    "returntotown_DH",
+    "Inn",
+    "EdgeOfTown",
+    "intoWorldMap"
+  ],
+  "transition_contract": {
+    "town_world": "open_world_map_after_verified_intoWorldMap",
+    "town_EOT": "enter_edge_of_town_after_verified_EdgeOfTown",
+    "worldmap_destination": "resolve_destination_template_then_confirm",
+    "L1_L2_destination": "resolve_entrance_template_then_confirm_GotoDung",
+    "terminal": "dungFlag_means_route_terminal"
+  },
+  "legacy_swipe_hint": {
+    "count": 38,
+    "policy": "parse_and_preserve_only; map via calibrated viewport transform; never execute raw desktop coordinates"
+  },
+  "unsupported_or_special": {
+    "special_callback_tasks": 2,
+    "policy": "remain blocked until callback-specific behavior is ported and verified"
+  },
+  "dispatch_policy": "NO_AUTOMATIC_DISPATCH_UNTIL_LIVE_OBSERVATION_ACTION_RECEIPT_AND_POST_ACTION_VERIFICATION_ARE_WIRED"
+}
