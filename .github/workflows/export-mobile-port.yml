@@ -1,0 +1,92 @@
+name: Export WVD Pocket Android task-port bundle
+
+on:
+  push:
+    branches:
+      - codex/fix-emulator-tcg-smoke-0.093
+    paths:
+      - 'mobile-port/**'
+      - 'patches/0.084/**'
+      - 'patches/0.085/**'
+      - 'patches/0.086/**'
+      - 'patches/0.087/**'
+      - 'patches/0.088/**'
+      - 'patches/0.089/**'
+      - 'patches/0.090/**'
+      - 'patches/0.091/**'
+      - 'patches/0.092/**'
+      - 'patches/0.093/**'
+      - 'docs/UPSTREAM_TASK_PARSER_0.084.md'
+      - 'docs/UPSTREAM_ROUTE_HINT_PARSER_0.085.md'
+      - 'docs/UPSTREAM_ROUTE_SCHEMA_0.086.md'
+      - 'docs/UPSTREAM_ROUTE_TRANSITION_0.087.md'
+      - 'docs/UPSTREAM_TEMPLATE_PACK_0.088.md'
+      - 'docs/UPSTREAM_VIEWPORT_TRANSFORM_0.089.md'
+      - 'docs/UPSTREAM_TEMPLATE_MATCHER_0.090.md'
+      - 'docs/UPSTREAM_TARGET_INFO_0.091.md'
+      - 'docs/UPSTREAM_TARGET_TEMPLATE_RESOLVER_0.092.md'
+      - 'docs/ITEM_IDENTITY_RESOLUTION_0.093.md'
+      - '.github/workflows/export-mobile-port.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate imported catalogue and safety boundaries
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(".")
+          quest = json.loads((root/"mobile-port/catalog/quest.json").read_text(encoding="utf-8"))
+          manifest = json.loads((root/"mobile-port/catalog/manifest.json").read_text(encoding="utf-8"))
+          index = json.loads((root/"mobile-port/catalog/task-index.json").read_text(encoding="utf-8"))
+          assert len(quest) == 62, f"expected 62 tasks, got {len(quest)}"
+          assert len(index) == 62, f"expected 62 index entries, got {len(index)}"
+          targets = sum(len(v.get("_TARGETINFOLIST", [])) for v in quest.values())
+          routes = sum(len(v.get("_EOT", [])) for v in quest.values())
+          assert targets == 168, f"expected 168 targets, got {targets}"
+          assert routes == 150, f"expected 150 route rows, got {routes}"
+          assert manifest["counts"]["tasks"] == len(quest)
+          assert manifest["counts"]["target_points"] == targets
+          assert manifest["counts"]["route_steps"] == routes
+          definition = (root/"patches/0.084/UpstreamTaskDefinition.java").read_text()
+          planner = (root/"patches/0.087/UpstreamRouteTransitionPlanner.java").read_text()
+          assert "public boolean isExecutable() { return false; }" in definition
+          assert "public boolean mayDispatch(){return false;}" in planner
+          assert manifest["execution_boundary"]["all_tasks_executable"] is False
+          print(f"VALIDATED tasks={len(quest)} targets={targets} routes={routes}; dispatch remains safely blocked")
+          PY
+      - name: Assemble port source bundle
+        shell: bash
+        run: |
+          mkdir -p dist
+          zip -r dist/WVDPocket-Android-Task-Port-2026-12-22.zip \
+            mobile-port \
+            patches/0.084 patches/0.085 patches/0.086 patches/0.087 \
+            patches/0.088 patches/0.089 patches/0.090 patches/0.091 \
+            patches/0.092 patches/0.093 \
+            docs/UPSTREAM_TASK_PARSER_0.084.md \
+            docs/UPSTREAM_ROUTE_HINT_PARSER_0.085.md \
+            docs/UPSTREAM_ROUTE_SCHEMA_0.086.md \
+            docs/UPSTREAM_ROUTE_TRANSITION_0.087.md \
+            docs/UPSTREAM_TEMPLATE_PACK_0.088.md \
+            docs/UPSTREAM_VIEWPORT_TRANSFORM_0.089.md \
+            docs/UPSTREAM_TEMPLATE_MATCHER_0.090.md \
+            docs/UPSTREAM_TARGET_INFO_0.091.md \
+            docs/UPSTREAM_TARGET_TEMPLATE_RESOLVER_0.092.md \
+            docs/ITEM_IDENTITY_RESOLUTION_0.093.md \
+            database/migrations/005_item_identity_aliases.sql
+          sha256sum dist/WVDPocket-Android-Task-Port-2026-12-22.zip | tee dist/SHA256SUMS.txt
+      - name: Upload task-port bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: WVDPocket-Android-Task-Port-2026-12-22
+          path: dist/*
+          retention-days: 30
