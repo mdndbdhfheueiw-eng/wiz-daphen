@@ -63,6 +63,7 @@ on:
       - 'patches/0.104/**'
       - 'patches/0.105/**'
       - 'patches/0.106/**'
+      - 'patches/0.107/**'
       - 'tools/apply_task_behavior_profile_096.py'
       - 'tools/apply_target_behavior_097.py'
       - 'tools/apply_special_junk_transition_098.py'
@@ -74,6 +75,7 @@ on:
       - 'tools/apply_target_info_104.py'
       - 'tools/apply_target_info_105.py'
       - 'tools/apply_roi_plan_106.py'
+      - 'tools/apply_shizuku_107.py'
       - 'tools/audit_upstream_targets_103.py'
       - 'tools/audit_upstream_routes_102.py'
       - 'docs/UPSTREAM_ROUTE_DESTINATION_0.101.md'
@@ -82,6 +84,7 @@ on:
       - 'docs/UPSTREAM_TARGET_INFO_BOUNDS_0.104.md'
       - 'docs/UPSTREAM_TARGET_INFO_ROI_0.105.md'
       - 'docs/UPSTREAM_ROI_PLAN_0.106.md'
+      - 'docs/SHIZUKU_DEVICE_SMOKE_0.107.md'
       - 'docs/UPSTREAM_FLOOR_CHECK_0.100.md'
       - 'docs/UPSTREAM_RETURN_TOWN_FLOW_0.099.md'
       - 'docs/UPSTREAM_TASK_BEHAVIOR_PROFILE_0.096.md'
@@ -772,6 +775,19 @@ jobs:
           grep -q 'transform.mapRect' "$APP/java/com/wvdpocket/UpstreamRoiPlan.java"
           grep -q 'versionCode 106' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.106'" _build_source/android-app/app/build.gradle
+      - name: Install Shizuku read-only diagnostics 0.107
+        run: |
+          python3 tools/apply_shizuku_107.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:compileDebugJavaWithJavac
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          test -s "$APP/java/com/wvdpocket/ShizukuDiagnosticsActivity.java"
+          grep -q 'Shizuku.pingBinder' "$APP/java/com/wvdpocket/ShizukuDiagnosticsActivity.java"
+          grep -q 'Shizuku.newProcess' "$APP/java/com/wvdpocket/ShizukuDiagnosticsActivity.java"
+          grep -q 'dev.rikka.shizuku:api:13.1.5' _build_source/android-app/app/build.gradle
+          grep -q 'versionCode 107' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.107'" _build_source/android-app/app/build.gradle
       - name: Normalize legacy validator version assertion
         run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
@@ -834,18 +850,18 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='106' versionName='0.106'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='107' versionName='0.107'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.106.apk
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.107.apk
           sha256sum artifacts/WVDPocket-debug-0.104.apk | tee artifacts/WVDPocket-debug-0.104.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.106
+          name: WVDPocket-debug-0.107
           path: artifacts/WVDPocket-debug-0.106.apk*
           retention-days: 30
       - name: Install and launch APK in Android emulator
@@ -860,9 +876,9 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
-            EVIDENCE="$GITHUB_WORKSPACE/ci-emulator-evidence"
+            EVIDENCE="$PWD/ci-emulator-evidence"
             mkdir -p "$EVIDENCE"
-            APK="$GITHUB_WORKSPACE/_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk"
+            APK="$PWD/_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk"
             test -s "$APK"
             adb install -r "$APK" 2>&1 | tee "$EVIDENCE/install.txt"
             adb shell pm path com.wvdpocket | tee "$EVIDENCE/package-path.txt"
