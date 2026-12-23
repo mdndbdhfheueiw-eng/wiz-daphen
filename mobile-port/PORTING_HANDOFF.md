@@ -1,8 +1,8 @@
 # WVD Pocket Android — Task Port Handoff
 
-Updated: 2026-12-23 (0.106 handoff)
+Updated: 2026-12-23 (0.107 handoff)
 Upstream pin: `arnold2957/wvd@2b4ac9e3472fa969788914af7f439b68aed54f9c`
-Working branch: `codex/fix-emulator-tcg-smoke-0.093`
+Working branch: `codex/shizuku-device-smoke-0.107`
 
 ## 1. Imported source catalogue
 
@@ -34,7 +34,7 @@ The imported `quest.json` is pinned to upstream commit `2b4ac9e3472fa969788914af
 - 0.103 corrects desktop target parity for namespaced stair tokens (e.g. `FFXI/stair_zone4`) and slash-qualified template paths.
 - 0.104 adds bounds validation for every custom swipe vector in `UpstreamTargetInfo`: both endpoints must remain within the upstream 900×1600 reference frame. Negative and out-of-frame values are rejected; nested swipe sequences are checked vector by vector. No input dispatch is enabled.
 - 0.105 fixes a desktop parity bug in chest ROI defaults: null ROI produces one full-frame crop plus six HUD masks (7 rectangles), while literal `default` produces one default crop plus twelve HUD masks (13 rectangles). Explicit chest ROI also receives six HUD masks. The Android model now exposes `mainRectangle` and `excludedRectangles` separately, matching desktop `CutRoI` semantics.
-- 0.106 adds `UpstreamRoiPlan`, mapping the crop rectangle and ordered exclusion masks through the calibrated 900×1600-to-device viewport transform. It preserves duplicate masks where the desktop source produces them and rejects point-only ROI inputs.
+- 0.106 adds `UpstreamRoiPlan`, mapping the crop rectangle and ordered exclusion masks through the calibrated 900×1600-to-device viewport transform. It preserves duplicate masks where the desktop source produces them and rejects point-only ROI inputs.\n- 0.107 adds official Shizuku API/provider 13.1.5 and a dedicated read-only diagnostics screen. It reports Binder availability, app permission and execution UID, then runs only fixed `id` / `getprop` checks. It does not tap, swipe, capture game frames, or modify device settings.
 
 ## 3. Full-catalogue semantic audit
 
@@ -62,7 +62,7 @@ These counts mean all target tokens have a recognized metadata family; they do n
 - Inspection found an APK workflow naming defect in the 0.103 workflow: it staged `WVDPocket-debug-0.103.apk` but attempted to hash/upload a `0.102` filename. The 0.104 workflow corrects the version check, staged APK, checksum filename, and artifact name together.
 - 0.104 Actions run `51306439557` was superseded by the 0.105 workflow push before any test or APK artifact was produced; it is not a pass.
 - 0.105 Actions run `51308677601` was superseded by the 0.106 workflow push before tests began; it is not a pass.
-- 0.106 Actions run is triggered by commit `105a4d51fe72d4b29eaa90bdf5c19f07101841f0`; inspect its status and job steps before claiming any test/build result. It includes ROI geometry tests, chest ROI parity tests, swipe-bounds tests, the full-catalogue TargetInfo test, and viewport-transform tests.
+- 0.106 Actions run `51308827924` built and uploaded `WVDPocket-debug-0.106` (40,887,600 bytes; SHA-256 `829164e5a3db9cee1fbf50da0416200d4630587bf61c805ff608c36821b22dd9`). Gradle reported `BUILD SUCCESSFUL`; APK package/version, signature and alignment checks ran. The emulator booted, but the smoke script failed before `adb install` because `$GITHUB_WORKSPACE` was empty inside the runner script; therefore no APK installation or app launch was verified.\n- 0.107 branch adds Shizuku diagnostics and changes the emulator script to resolve evidence/APK paths from `$PWD`; this is a proposed fix and remains unverified until its own workflow completes.
 - No Android emulator foreground-activity success is currently established for 0.102/0.103/0.104.
 - No real phone install, Shizuku control, or live-game end-to-end test is claimed.
 
@@ -72,11 +72,11 @@ These counts mean all target tokens have a recognized metadata family; they do n
 2. Connect template matching to real captured game frames with device-specific calibration and confidence thresholds.
 3. Port route transitions, world-map destination selection, dungeon entry and in-dungeon floor transitions separately.
 4. Implement the two callback tasks and special dialogue / force-stop / return-to-town hooks.
-5. Implement a guarded Android input executor (Shizuku or another approved backend) with lifecycle, permission, timeout and action receipts.
+5. 0.107 first establishes Shizuku Binder/permission/UID diagnostics and a harmless read-only shell probe. After a real-phone pass, implement a guarded input executor (Shizuku UserService preferred over deprecated `newProcess`) with lifecycle, permission, timeout and action receipts.
 6. Capture a fresh frame after each action and verify the expected postcondition before advancing.
 7. Port the desktop combat, chest, loot, recovery, revival, task-loop and stop-condition state machines.
 8. Add deterministic recorded-screen tests and per-task parity tests for all 62 tasks.
-9. Complete emulator launch verification, then install and test on the user's real phone/game.
+9. Complete 0.107 compile + emulator install/launch checks, then install on the user's real phone and capture the read-only Shizuku probe result before game screenshots or any input.
 10. Keep Windows Steam WIZ Daphne as a separate platform adapter; Android input and calibration cannot be assumed reusable.
 
 ## 6. Safety and truthfulness
