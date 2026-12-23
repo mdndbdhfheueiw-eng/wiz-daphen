@@ -784,7 +784,8 @@ jobs:
           APP=_build_source/android-app/app/src/main
           test -s "$APP/java/com/wvdpocket/ShizukuDiagnosticsActivity.java"
           grep -q 'Shizuku.pingBinder' "$APP/java/com/wvdpocket/ShizukuDiagnosticsActivity.java"
-          grep -q 'Shizuku.newProcess' "$APP/java/com/wvdpocket/ShizukuDiagnosticsActivity.java"
+          grep -q 'Shizuku.getUid' "$APP/java/com/wvdpocket/ShizukuDiagnosticsActivity.java"
+          grep -q 'Shizuku.getVersion' "$APP/java/com/wvdpocket/ShizukuDiagnosticsActivity.java"
           grep -q 'dev.rikka.shizuku:api:13.1.5' _build_source/android-app/app/build.gradle
           grep -q 'versionCode 107' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.107'" _build_source/android-app/app/build.gradle
