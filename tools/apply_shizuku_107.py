@@ -50,7 +50,7 @@ if "ShizukuDiagnosticsActivity.class" not in s:
         raise SystemExit("Could not find PocketHomeActivity insertion point")
     home.write_text(s.replace(anchor, replacement))
 
-validator = root / "tools/validate-project.sh"
+validator = Path("_build_source/tools/validate-project.sh")
 v = validator.read_text()
 v = v.replace("versionCode 106", "versionCode 107").replace("versionName '0.106'", "versionName '0.107'")
 validator.write_text(v)
