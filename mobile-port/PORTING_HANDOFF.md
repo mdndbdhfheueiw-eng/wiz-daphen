@@ -1,6 +1,6 @@
 # WVD Pocket Android — Task Port Handoff
 
-Updated: 2026-12-23 (0.105 handoff)
+Updated: 2026-12-23 (0.106 handoff)
 Upstream pin: `arnold2957/wvd@2b4ac9e3472fa969788914af7f439b68aed54f9c`
 Working branch: `codex/fix-emulator-tcg-smoke-0.093`
 
@@ -34,6 +34,7 @@ The imported `quest.json` is pinned to upstream commit `2b4ac9e3472fa969788914af
 - 0.103 corrects desktop target parity for namespaced stair tokens (e.g. `FFXI/stair_zone4`) and slash-qualified template paths.
 - 0.104 adds bounds validation for every custom swipe vector in `UpstreamTargetInfo`: both endpoints must remain within the upstream 900×1600 reference frame. Negative and out-of-frame values are rejected; nested swipe sequences are checked vector by vector. No input dispatch is enabled.
 - 0.105 fixes a desktop parity bug in chest ROI defaults: null ROI produces one full-frame crop plus six HUD masks (7 rectangles), while literal `default` produces one default crop plus twelve HUD masks (13 rectangles). Explicit chest ROI also receives six HUD masks. The Android model now exposes `mainRectangle` and `excludedRectangles` separately, matching desktop `CutRoI` semantics.
+- 0.106 adds `UpstreamRoiPlan`, mapping the crop rectangle and ordered exclusion masks through the calibrated 900×1600-to-device viewport transform. It preserves duplicate masks where the desktop source produces them and rejects point-only ROI inputs.
 
 ## 3. Full-catalogue semantic audit
 
@@ -60,13 +61,14 @@ These counts mean all target tokens have a recognized metadata family; they do n
 - 0.103 Actions run `51305666217` was observed in progress at the 0.092 step when 0.104 work began; it had not yet reached the 0.103 target audit, APK assembly, or emulator launch. Do not treat it as a pass.
 - Inspection found an APK workflow naming defect in the 0.103 workflow: it staged `WVDPocket-debug-0.103.apk` but attempted to hash/upload a `0.102` filename. The 0.104 workflow corrects the version check, staged APK, checksum filename, and artifact name together.
 - 0.104 Actions run `51306439557` was superseded by the 0.105 workflow push before any test or APK artifact was produced; it is not a pass.
-- 0.105 Actions run is triggered by commit `1b65bab48d6c367ea56325c3565ab81935f527a2`; inspect its status and job steps before claiming any test/build result. It includes chest ROI parity tests, the 0.104 swipe-bounds tests, and the full-catalogue TargetInfo test.
+- 0.105 Actions run `51308677601` was superseded by the 0.106 workflow push before tests began; it is not a pass.
+- 0.106 Actions run is triggered by commit `105a4d51fe72d4b29eaa90bdf5c19f07101841f0`; inspect its status and job steps before claiming any test/build result. It includes ROI geometry tests, chest ROI parity tests, swipe-bounds tests, the full-catalogue TargetInfo test, and viewport-transform tests.
 - No Android emulator foreground-activity success is currently established for 0.102/0.103/0.104.
 - No real phone install, Shizuku control, or live-game end-to-end test is claimed.
 
 ## 5. Remaining blockers before executable migration
 
-1. Implement Android target vision parity: live template lookup and actual screenshot cropping/masking using the now-explicit ROI plan, position/grid conversion, map UI and floor-specific confirmation. The swipe metadata parser and bounds checks are present, but swipe execution is not.
+1. Implement Android target vision parity: actual screenshot cropping/masking using the calibrated ROI plan, live template lookup, position/grid conversion, map UI and floor-specific confirmation. The ROI plan currently computes geometry only; it does not yet process bitmap pixels. The swipe metadata parser and bounds checks are present, but swipe execution is not.
 2. Connect template matching to real captured game frames with device-specific calibration and confidence thresholds.
 3. Port route transitions, world-map destination selection, dungeon entry and in-dungeon floor transitions separately.
 4. Implement the two callback tasks and special dialogue / force-stop / return-to-town hooks.
