@@ -38,9 +38,10 @@ public final class ShizukuDiagnosticsActivity extends Activity {
                 }
             };
 
-    private final Runnable binderReceived = () -> runOnUiThread(this::refreshStatus);
-    private final Runnable binderDead = () -> runOnUiThread(
-            () -> showStatus("Shizuku 连接已断开。请先恢复 Shizuku 服务。"));
+    private final Shizuku.OnBinderReceivedListener binderReceived =
+            () -> runOnUiThread(this::refreshStatus);
+    private final Shizuku.OnBinderDeadListener binderDead =
+            () -> runOnUiThread(() -> showStatus("Shizuku 连接已断开。请先恢复 Shizuku 服务。"));
 
     @Override
     protected void onCreate(Bundle state) {
@@ -131,42 +132,27 @@ public final class ShizukuDiagnosticsActivity extends Activity {
 
     private void runReadOnlyProbe() {
         checkButton.setEnabled(false);
-        showStatus("正在执行只读检查……");
+        showStatus("正在通过 Shizuku Binder 读取远程服务信息……");
         worker.execute(() -> {
             String result;
-            Process process = null;
             try {
                 if (!Shizuku.pingBinder() ||
                         Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
                     throw new SecurityException("Shizuku 不在线或授权已失效");
                 }
-                // Static, read-only commands only. No user-provided shell text is accepted.
-                process = Shizuku.newProcess(new String[]{
-                        "sh", "-c",
-                        "id; printf 'ANDROID_RELEASE='; getprop ro.build.version.release; " +
-                        "printf 'DEVICE_MODEL='; getprop ro.product.model"
-                }, null, null);
-                StringBuilder output = new StringBuilder();
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(process.getInputStream()));
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    output.append(line).append('\n');
-                }
-                boolean finished = process.waitFor(8, TimeUnit.SECONDS);
-                if (!finished) {
-                    process.destroy();
-                    throw new IllegalStateException("只读命令超时");
-                }
-                int exit = process.exitValue();
-                result = "只读命令退出码：" + exit + "\n" + output;
-                if (exit != 0) result += "\n检查未通过。";
-                else result += "\n只读检查通过。";
+                // These are real Binder RPCs to the Shizuku service, not local UI state.
+                int remoteUid = Shizuku.getUid();
+                int serviceVersion = Shizuku.getVersion();
+                String context = Shizuku.getSELinuxContext();
+                result = "Shizuku Binder 远程调用成功"
+                        + "\\n服务执行 UID：" + remoteUid
+                        + "\\n服务版本：" + serviceVersion
+                        + "\\nSELinux Context：" + context
+                        + "\\n结果：已收到 Shizuku 服务端返回值。"
+                        + "\\n说明：此步骤尚未启动 shell/UserService，也未操作游戏。";
             } catch (Throwable error) {
-                result = "只读检查失败：" + error.getClass().getSimpleName() +
-                        (error.getMessage() == null ? "" : "\n" + error.getMessage());
-            } finally {
-                if (process != null) process.destroy();
+                result = "Shizuku Binder 远程调用失败：" + error.getClass().getSimpleName()
+                        + (error.getMessage() == null ? "" : "\\n" + error.getMessage());
             }
             final String finalResult = result;
             runOnUiThread(() -> {
