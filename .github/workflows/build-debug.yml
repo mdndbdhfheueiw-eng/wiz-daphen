@@ -626,6 +626,18 @@ jobs:
           grep -q 'METADATA_COMPLETE_NOT_EXECUTABLE' "$APP/java/com/wvdpocket/UpstreamTaskBehaviorProfile.java"
           grep -q 'versionCode 96' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.096'" _build_source/android-app/app/build.gradle
+      - name: Install upstream target behavior semantics 0.097
+        run: |
+          python3 tools/apply_target_behavior_097.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.UpstreamTargetBehaviorTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          test -s "$APP/java/com/wvdpocket/UpstreamTargetBehavior.java"
+          grep -q 'AUTO_CHEST' "$APP/java/com/wvdpocket/UpstreamTargetBehavior.java"
+          grep -q 'mayDispatch(Target target) { return false; }' "$APP/java/com/wvdpocket/UpstreamTargetBehavior.java"
+          grep -q 'versionCode 97' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.097'" _build_source/android-app/app/build.gradle
       - name: Normalize legacy validator version assertion
         run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
@@ -688,14 +700,14 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='96' versionName='0.096'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='97' versionName='0.097'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.096.apk
-          sha256sum artifacts/WVDPocket-debug-0.096.apk | tee artifacts/WVDPocket-debug-0.096.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.097.apk
+          sha256sum artifacts/WVDPocket-debug-0.097.apk | tee artifacts/WVDPocket-debug-0.096.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
