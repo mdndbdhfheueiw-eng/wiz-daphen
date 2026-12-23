@@ -1,6 +1,6 @@
 # WVD Pocket Android — Task Port Handoff
 
-Updated: 2026-12-23
+Updated: 2026-12-23 (0.104 handoff)
 Upstream pin: `arnold2957/wvd@2b4ac9e3472fa969788914af7f439b68aed54f9c`
 Working branch: `codex/fix-emulator-tcg-smoke-0.093`
 
@@ -32,6 +32,7 @@ The imported `quest.json` is pinned to upstream commit `2b4ac9e3472fa969788914af
 - 0.101 route destination classification introduced.
 - 0.102 corrected L1/L2 semantics: these are level destinations, not necessarily dungeon entrances.
 - 0.103 corrects desktop target parity for namespaced stair tokens (e.g. `FFXI/stair_zone4`) and slash-qualified template paths.
+- 0.104 adds bounds validation for every custom swipe vector in `UpstreamTargetInfo`: both endpoints must remain within the upstream 900×1600 reference frame. Negative and out-of-frame values are rejected; nested swipe sequences are checked vector by vector. No input dispatch is enabled.
 
 ## 3. Full-catalogue semantic audit
 
@@ -55,13 +56,15 @@ These counts mean all target tokens have a recognized metadata family; they do n
 - 0.102 APK was assembled, package/version/signature/alignment checks passed, and GitHub Actions uploaded artifact `WVDPocket-debug-0.102` (40,885,680 bytes; SHA-256 `2a0bfdf967b78dfba3139320d34f46bd2bc2b9a1eacd43e2e23f4ce40bb1ee6a`).
 - The 0.102 emulator launch step was cancelled by a later workflow push before it produced a pass/fail result. This is not emulator success.
 - Earlier 0.101 run failed in its overall workflow; the 0.100 run was cancelled.
-- 0.103 adds the full target audit and path-aware target tests. Its Actions run is queued/pending at the time of this update.
-- No Android emulator foreground-activity success is currently established for 0.102/0.103.
+- 0.103 Actions run `51305666217` was observed in progress at the 0.092 step when 0.104 work began; it had not yet reached the 0.103 target audit, APK assembly, or emulator launch. Do not treat it as a pass.
+- Inspection found an APK workflow naming defect in the 0.103 workflow: it staged `WVDPocket-debug-0.103.apk` but attempted to hash/upload a `0.102` filename. The 0.104 workflow corrects the version check, staged APK, checksum filename, and artifact name together.
+- 0.104 Actions run `51306439557` is pending at the time of this update. It includes the new swipe-bounds JUnit suite plus the existing full-catalogue TargetInfo test.
+- No Android emulator foreground-activity success is currently established for 0.102/0.103/0.104.
 - No real phone install, Shizuku control, or live-game end-to-end test is claimed.
 
 ## 5. Remaining blockers before executable migration
 
-1. Implement Android target vision parity: template lookup, chest-specific ROI masking, swipe-direction expansion, position/grid conversion, map UI and floor-specific confirmation.
+1. Implement Android target vision parity: live template lookup, chest-specific ROI masking, position/grid conversion, map UI and floor-specific confirmation. The swipe metadata parser and bounds checks are present, but swipe execution is not.
 2. Connect template matching to real captured game frames with device-specific calibration and confidence thresholds.
 3. Port route transitions, world-map destination selection, dungeon entry and in-dungeon floor transitions separately.
 4. Implement the two callback tasks and special dialogue / force-stop / return-to-town hooks.
