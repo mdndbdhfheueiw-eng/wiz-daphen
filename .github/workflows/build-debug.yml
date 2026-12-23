@@ -785,7 +785,7 @@ jobs:
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.101
+          name: WVDPocket-debug-0.102
           path: artifacts/WVDPocket-debug-0.102.apk*
           retention-days: 30
       - name: Install and launch APK in Android emulator
