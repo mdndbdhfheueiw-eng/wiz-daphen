@@ -23,7 +23,7 @@ public final class UpstreamTaskBehaviorProfile {
 
     private UpstreamTaskBehaviorProfile(String id, JSONObject raw) {
         this.id = id;
-        this.rawDefinition = new JSONObject(raw.toString());
+        this.rawDefinition = raw; // retained as the source object; callers must treat it as read-only
         this.type = raw.optString("_TYPE", "unknown");
         this.name = raw.optString("questName", id);
         this.englishName = raw.optString("questName_en_US", "");
@@ -88,12 +88,12 @@ public final class UpstreamTaskBehaviorProfile {
             && (!(value instanceof JSONArray) || ((JSONArray)value).length() > 0);
     }
     private static Object copyValue(Object value) {
-        if (value instanceof JSONObject) return new JSONObject(value.toString());
-        if (value instanceof JSONArray) return new JSONArray(value.toString());
+        // Android org.json constructors may throw checked JSONException; preserve source values
+        // without lossy string round-trips. These values are treated as read-only metadata.
         return value;
     }
     private static JSONArray copyArray(JSONArray value) {
-        return value == null ? new JSONArray() : new JSONArray(value.toString());
+        return value == null ? new JSONArray() : value;
     }
     public static final class ParseException extends Exception {
         public ParseException(String message) { super(message); }
