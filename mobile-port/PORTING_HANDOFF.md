@@ -1,47 +1,81 @@
 # WVD Pocket Android — Task Port Handoff
 
-Date: 2026-12-22
+Updated: 2026-12-23
 Upstream pin: `arnold2957/wvd@2b4ac9e3472fa969788914af7f439b68aed54f9c`
-Repository branch: `codex/fix-emulator-tcg-smoke-0.093`
+Working branch: `codex/fix-emulator-tcg-smoke-0.093`
 
-## 1. Delivered in this bundle
-| Item | Evidence | Status |
-|---|---|---|
-| Upstream task catalogue | `catalog/quest.json`, upstream Git blob 3ef2bda31f5f26a78250f33ef55622d08e29375e | Imported |
-| Task index | `catalog/task-index.json` | 62 entries indexed |
-| Task manifest | `catalog/manifest.json` | 168 target points, 150 route steps, 38 legacy swipe hints |
-| Route opcode map | `runtime/route-opcode-map.json` | Semantics mapped, dispatch blocked |
-| Android typed parser | `patches/0.084/UpstreamTaskDefinition.java` | Parses metadata; `isExecutable=false` |
-| Route hint parser | `patches/0.085/UpstreamRouteHintParser.java` | Inert parsing only |
-| Lossless route schema | `patches/0.086/UpstreamRouteSchema.java` | Preserves optional fields; not executable |
-| Verified-screen planner | `patches/0.087/UpstreamRouteTransitionPlanner.java` | Plans route transition; `mayDispatch=false` |
-| Vision foundation | `patches/0.088–0.092` | Template pack, viewport transform, matcher, resolver; live game calibration still needed |
+## 1. Imported source catalogue
 
-## 2. Coverage facts
-- 62 task definitions; categories: 主线前三章 6 / 最新任务 5 / 主线第四章 10 / FFXI联动 9 / 任务洞窟 14 / 矿石 7 / 月常 5 / 其他 6.
-- 168 target points; 150 route rows; 38 legacy swipe hints; 2 tasks with special callback metadata.
-- These counts describe source data preservation, not end-to-end runnable task coverage.
+| Item | Verified count / evidence | Status |
+|---|---:|---|
+| Task definitions | 62 (47 dungeon, 15 quest) | Imported |
+| Target points | 168 | Imported and indexed |
+| Route rows | 150 | Imported and typed |
+| Legacy swipe hints | 38 | Preserved as inert metadata |
+| Special callback tasks | 2 | Callback names and references parsed; behavior not executable |
+| Floor-check tasks | 9 | Template references parsed; live floor recognition not connected |
 
-## 3. Remaining work before claiming executable migration
-1. Port every target type to Android vision semantics: target template, ROI, scan direction, floor checks, and target-specific confirmation.
-2. Implement all route state transitions with fresh frame evidence and calibrated coordinates.
-3. Port destination teleport/map-selection behavior and all L1/L2 dungeon-entry behavior.
-4. Implement the 2 special callback tasks and any dialogue/force-stop/return-to-town hooks.
-5. Connect a guarded Android input executor to planner output, with explicit permission/lifecycle and action receipts.
-6. After every action, capture a fresh frame and verify the expected screen/marker before advancing.
-7. Port combat, chest/loot, item pickup, revival/recovery, task loops and stop conditions.
-8. Add per-task parity tests and run the entire 62-task suite against deterministic recorded screen fixtures.
-9. Verify on Android emulator and then a real phone/game. No real-device run is currently claimed.
+The imported `quest.json` is pinned to upstream commit `2b4ac9e3472fa969788914af7f439b68aed54f9c`; its manifest records the source blob SHA and GPL-3.0 license.
 
-## 4. Current CI status (0.094)
-GitHub Actions run: https://github.com/mdndbdhfheueiw-eng/wiz-daphen/actions/runs/50734259878
-- APK assemble, package/version/signature/alignment checks and artifact upload passed.
-- Emulator launch job failed because the CI emulator never completed boot (`Timeout waiting for emulator to boot`). This is an emulator infrastructure failure, not proof that the APK itself crashed or launched successfully.
-- No emulator screenshot/foreground evidence artifact was produced.
-- No user-phone install or real-game automation test has been verified.
+## 2. Android port work that exists
 
-## 5. Non-negotiable safety/accuracy
-- Never label catalogue import or route planning as executable migration.
-- Never dispatch stale/ambiguous vision targets or uncalibrated desktop coordinates.
-- Never deduct willpower until a revival success is observed and confirmed.
-- Keep Steam/desktop automation as a separate platform adapter; do not assume Android input code is reusable on Windows.
+- 0.084 typed task parser: parses task identity, metadata, target rows, route rows, optional arguments, and task hints.
+- 0.085 legacy swipe hint parser: parses safe metadata only; no raw coordinate dispatch.
+- 0.086 lossless route schema: preserves route level, destination and optional fields.
+- 0.087 verified-screen route planner: planning only; `mayDispatch=false`.
+- 0.088–0.092 template pack, viewport transform, template matcher and target-template resolver foundations. Device-specific live calibration and full catalogue matching are not yet connected.
+- 0.093 item identity/name-alias resolver and OCR selection UI. This is not proof that every game item is recognized from a live screenshot.
+- 0.097 target behavior families.
+- 0.098 two special-junk callback references validated.
+- 0.099 return-to-town (`_RTT`) metadata parsed.
+- 0.100 floor-check template references parsed (including ordered alternatives).
+- 0.101 route destination classification introduced.
+- 0.102 corrected L1/L2 semantics: these are level destinations, not necessarily dungeon entrances.
+- 0.103 corrects desktop target parity for namespaced stair tokens (e.g. `FFXI/stair_zone4`) and slash-qualified template paths.
+
+## 3. Full-catalogue semantic audit
+
+The 0.103 audit reads every target row and fails on malformed or unclassified entries. Current expected classification of the 168 target rows:
+
+| Family | Count |
+|---|---:|
+| Position / map coordinate target | 82 |
+| Template target (includes chest and namespaced templates) | 31 |
+| Harken | 16 |
+| Stair / floor target | 16 |
+| Automatic chest | 15 |
+| Leave dungeon | 5 |
+| Automatic mark | 3 |
+| Unknown | 0 |
+
+These counts mean all target tokens have a recognized metadata family; they do not mean all target actions are implemented.
+
+## 4. Build evidence and current state
+
+- 0.102 APK was assembled, package/version/signature/alignment checks passed, and GitHub Actions uploaded artifact `WVDPocket-debug-0.102` (40,885,680 bytes; SHA-256 `2a0bfdf967b78dfba3139320d34f46bd2bc2b9a1eacd43e2e23f4ce40bb1ee6a`).
+- The 0.102 emulator launch step was cancelled by a later workflow push before it produced a pass/fail result. This is not emulator success.
+- Earlier 0.101 run failed in its overall workflow; the 0.100 run was cancelled.
+- 0.103 adds the full target audit and path-aware target tests. Its Actions run is queued/pending at the time of this update.
+- No Android emulator foreground-activity success is currently established for 0.102/0.103.
+- No real phone install, Shizuku control, or live-game end-to-end test is claimed.
+
+## 5. Remaining blockers before executable migration
+
+1. Implement Android target vision parity: template lookup, chest-specific ROI masking, swipe-direction expansion, position/grid conversion, map UI and floor-specific confirmation.
+2. Connect template matching to real captured game frames with device-specific calibration and confidence thresholds.
+3. Port route transitions, world-map destination selection, dungeon entry and in-dungeon floor transitions separately.
+4. Implement the two callback tasks and special dialogue / force-stop / return-to-town hooks.
+5. Implement a guarded Android input executor (Shizuku or another approved backend) with lifecycle, permission, timeout and action receipts.
+6. Capture a fresh frame after each action and verify the expected postcondition before advancing.
+7. Port the desktop combat, chest, loot, recovery, revival, task-loop and stop-condition state machines.
+8. Add deterministic recorded-screen tests and per-task parity tests for all 62 tasks.
+9. Complete emulator launch verification, then install and test on the user's real phone/game.
+10. Keep Windows Steam WIZ Daphne as a separate platform adapter; Android input and calibration cannot be assumed reusable.
+
+## 6. Safety and truthfulness
+
+- Catalogue import, parser success and semantic classification are not executable migration.
+- Every task remains `CATALOG_IMPORTED_ROUTE_NOT_EXECUTABLE` until the complete execution/verification chain exists.
+- Never dispatch raw desktop coordinates on Android.
+- Unknown or ambiguous targets must pause rather than tap guessed coordinates.
+- Deduct willpower only after revival success is observed and confirmed.
