@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.101 APK
+name: Build WVD Pocket 0.102 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -58,13 +58,17 @@ on:
       - 'patches/0.099/**'
       - 'patches/0.100/**'
       - 'patches/0.101/**'
+      - 'patches/0.102/**'
       - 'tools/apply_task_behavior_profile_096.py'
       - 'tools/apply_target_behavior_097.py'
       - 'tools/apply_special_junk_transition_098.py'
       - 'tools/apply_return_town_flow_099.py'
       - 'tools/apply_floor_check_100.py'
       - 'tools/apply_route_destination_101.py'
+      - 'tools/apply_route_destination_102.py'
+      - 'tools/audit_upstream_routes_102.py'
       - 'docs/UPSTREAM_ROUTE_DESTINATION_0.101.md'
+      - 'docs/UPSTREAM_ROUTE_AUDIT_0.102.md'
       - 'docs/UPSTREAM_FLOOR_CHECK_0.100.md'
       - 'docs/UPSTREAM_RETURN_TOWN_FLOW_0.099.md'
       - 'docs/UPSTREAM_TASK_BEHAVIOR_PROFILE_0.096.md'
@@ -695,6 +699,19 @@ jobs:
           grep -q 'mayDispatch(){return false;}' "$APP/java/com/wvdpocket/UpstreamRouteDestination.java" || grep -q 'mayDispatch(){return false;}' "$APP/java/com/wvdpocket/UpstreamRouteDestination.java"
           grep -q 'versionCode 101' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.101'" _build_source/android-app/app/build.gradle
+      - name: Audit all imported upstream routes 0.102
+        run: python3 tools/audit_upstream_routes_102.py
+      - name: Install conservative route destination semantics 0.102
+        run: |
+          python3 tools/apply_route_destination_102.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.UpstreamRouteDestinationTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          test -s "$APP/java/com/wvdpocket/UpstreamRouteDestination.java"
+          grep -q 'LEVEL_DESTINATION' "$APP/java/com/wvdpocket/UpstreamRouteDestination.java"
+          grep -q 'versionCode 102' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.102'" _build_source/android-app/app/build.gradle
       - name: Normalize legacy validator version assertion
         run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
@@ -757,19 +774,19 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='101' versionName='0.101'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='102' versionName='0.102'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.101.apk
-          sha256sum artifacts/WVDPocket-debug-0.098.apk | tee artifacts/WVDPocket-debug-0.101.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.102.apk
+          sha256sum artifacts/WVDPocket-debug-0.102.apk | tee artifacts/WVDPocket-debug-0.102.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
           name: WVDPocket-debug-0.101
-          path: artifacts/WVDPocket-debug-0.096.apk*
+          path: artifacts/WVDPocket-debug-0.102.apk*
           retention-days: 30
       - name: Install and launch APK in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -778,6 +795,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
           disable-animations: true
           script: |
             set -euo pipefail
