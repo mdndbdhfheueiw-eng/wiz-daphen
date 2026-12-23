@@ -1,20 +1,20 @@
 {
-  "schema_version": "1.0",
-  "description": "Lossless desktop route semantics inventory; these are planning opcodes, not executable input commands.",
+  "schema_version": "1.1",
+  "description": "Lossless desktop route semantics inventory. All values are planning metadata, not executable input commands.",
   "levels": {
-    "town": [
-      "world",
-      "EOT"
-    ],
-    "worldmap": [
-      "<destination-template>"
-    ],
-    "L1": [
-      "<floor-or-entrance-template>"
-    ],
-    "L2": [
-      "<floor-or-entrance-template>"
-    ]
+    "town": {
+      "world": "OPEN_WORLD_MAP",
+      "EOT": "ENTER_EDGE_OF_TOWN"
+    },
+    "worldmap": {
+      "destination": "WORLD_MAP_DESTINATION"
+    },
+    "L1": {
+      "destination": "LEVEL_DESTINATION"
+    },
+    "L2": {
+      "destination": "LEVEL_DESTINATION"
+    }
   },
   "known_state_markers": [
     "dungFlag",
@@ -28,19 +28,19 @@
     "intoWorldMap"
   ],
   "transition_contract": {
-    "town_world": "open_world_map_after_verified_intoWorldMap",
-    "town_EOT": "enter_edge_of_town_after_verified_EdgeOfTown",
-    "worldmap_destination": "resolve_destination_template_then_confirm",
-    "L1_L2_destination": "resolve_entrance_template_then_confirm_GotoDung",
-    "terminal": "dungFlag_means_route_terminal"
+    "town_world": "Require fresh intoWorldMap evidence before opening the world map.",
+    "town_EOT": "Require fresh EdgeOfTown evidence before entering the edge-of-town route.",
+    "worldmap_destination": "Resolve the destination template, verify its match, then confirm the resulting screen.",
+    "L1_L2_destination": "Treat as a level destination, not automatically as a dungeon entrance. Determine entrance versus intra-dungeon transition from fresh screen evidence; require GotoDung confirmation only where the desktop behavior requires it.",
+    "terminal": "dungFlag means route terminal only when observed on a fresh frame."
   },
   "legacy_swipe_hint": {
     "count": 38,
-    "policy": "parse_and_preserve_only; map via calibrated viewport transform; never execute raw desktop coordinates"
+    "policy": "Parse and preserve only; transform only after live viewport calibration; never execute raw desktop coordinates."
   },
   "unsupported_or_special": {
     "special_callback_tasks": 2,
-    "policy": "remain blocked until callback-specific behavior is ported and verified"
+    "policy": "Remain blocked until callback-specific behavior is ported and verified."
   },
-  "dispatch_policy": "NO_AUTOMATIC_DISPATCH_UNTIL_LIVE_OBSERVATION_ACTION_RECEIPT_AND_POST_ACTION_VERIFICATION_ARE_WIRED"
+  "dispatch_policy": "NO AUTOMATIC DISPATCH UNTIL LIVE OBSERVATION, CALIBRATED COORDINATES, ACTION RECEIPT, AND POST-ACTION VERIFICATION ARE WIRED"
 }
