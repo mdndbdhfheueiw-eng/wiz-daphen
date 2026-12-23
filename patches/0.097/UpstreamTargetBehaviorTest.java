@@ -11,8 +11,7 @@ public class UpstreamTargetBehaviorTest {
         assertEquals(UpstreamTargetBehavior.Kind.AUTO_MARK, UpstreamTargetBehavior.classify("mark_auto").kind);
         assertEquals(UpstreamTargetBehavior.Kind.LEAVE_DUNGEON, UpstreamTargetBehavior.classify("leaveDung").kind);
         assertEquals(UpstreamTargetBehavior.Kind.STAIR, UpstreamTargetBehavior.classify("stair_DH_R4").kind);
-        assertEquals(UpstreamTargetBehavior.Kind.HARKEN, UpstreamTargetBehavior.classify("Bharken2").kind == UpstreamTargetBehavior.Kind.HARKEN
-            ? UpstreamTargetBehavior.Kind.HARKEN : UpstreamTargetBehavior.Kind.UNKNOWN);
+        assertEquals(UpstreamTargetBehavior.Kind.TEMPLATE, UpstreamTargetBehavior.classify("Bharken2").kind);
     }
 
     @Test public void preservesSafetyBoundaryForEveryTarget() throws Exception {
