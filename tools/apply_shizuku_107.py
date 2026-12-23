@@ -12,7 +12,7 @@ gradle = root / "app/build.gradle"
 g = gradle.read_text()
 assert "versionCode 106" in g and "versionName '0.106'" in g, "expected 0.106 base"
 if "dev.rikka.shizuku:api:13.1.5" not in g:
-    match = re.search(r"dependencies\\s*\\{", g)
+    match = re.search(r"dependencies\s*\{", g)
     if not match:
         raise SystemExit("Could not locate app dependencies block")
     insert = match.end()
