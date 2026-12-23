@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.100 APK
+name: Build WVD Pocket 0.101 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -57,11 +57,14 @@ on:
       - 'patches/0.098/**'
       - 'patches/0.099/**'
       - 'patches/0.100/**'
+      - 'patches/0.101/**'
       - 'tools/apply_task_behavior_profile_096.py'
       - 'tools/apply_target_behavior_097.py'
       - 'tools/apply_special_junk_transition_098.py'
       - 'tools/apply_return_town_flow_099.py'
       - 'tools/apply_floor_check_100.py'
+      - 'tools/apply_route_destination_101.py'
+      - 'docs/UPSTREAM_ROUTE_DESTINATION_0.101.md'
       - 'docs/UPSTREAM_FLOOR_CHECK_0.100.md'
       - 'docs/UPSTREAM_RETURN_TOWN_FLOW_0.099.md'
       - 'docs/UPSTREAM_TASK_BEHAVIOR_PROFILE_0.096.md'
@@ -681,6 +684,17 @@ jobs:
           grep -q 'mayDispatch(){return false;}' "$APP/java/com/wvdpocket/UpstreamFloorCheck.java" || grep -q 'mayDispatch(){return false;}' "$APP/java/com/wvdpocket/UpstreamFloorCheck.java"
           grep -q 'versionCode 100' _build_source/android-app/app/build.gradle
           grep -q "versionName '0.100'" _build_source/android-app/app/build.gradle
+      - name: Validate route destination semantics 0.101
+        run: |
+          python3 tools/apply_route_destination_101.py
+          cd _build_source/android-app
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests com.wvdpocket.UpstreamRouteDestinationTest
+          cd ../..
+          APP=_build_source/android-app/app/src/main
+          test -s "$APP/java/com/wvdpocket/UpstreamRouteDestination.java"
+          grep -q 'mayDispatch(){return false;}' "$APP/java/com/wvdpocket/UpstreamRouteDestination.java" || grep -q 'mayDispatch(){return false;}' "$APP/java/com/wvdpocket/UpstreamRouteDestination.java"
+          grep -q 'versionCode 101' _build_source/android-app/app/build.gradle
+          grep -q "versionName '0.101'" _build_source/android-app/app/build.gradle
       - name: Normalize legacy validator version assertion
         run: python3 tools/normalize_project_validator.py _build_source/tools/validate-project.sh
       - name: Validate project
@@ -743,18 +757,18 @@ jobs:
         run: |
           APK=_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='100' versionName='0.100'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.wvdpocket' versionCode='101' versionName='0.101'"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
       - name: Stage APK artifact
         run: |
           mkdir -p artifacts
-          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.100.apk
-          sha256sum artifacts/WVDPocket-debug-0.098.apk | tee artifacts/WVDPocket-debug-0.100.apk.sha256
+          cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.101.apk
+          sha256sum artifacts/WVDPocket-debug-0.098.apk | tee artifacts/WVDPocket-debug-0.101.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: WVDPocket-debug-0.100
+          name: WVDPocket-debug-0.101
           path: artifacts/WVDPocket-debug-0.096.apk*
           retention-days: 30
       - name: Install and launch APK in Android emulator
