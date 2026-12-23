@@ -1,4 +1,4 @@
-name: Build WVD Pocket 0.106 APK
+name: Build WVD Pocket 0.107 APK
 # Rebuild after accessibility XML compiler fix
 
 on:
@@ -881,6 +881,16 @@ jobs:
             mkdir -p "$EVIDENCE"
             APK="$PWD/_build_source/android-app/app/build/outputs/apk/debug/app-debug.apk"
             test -s "$APK"
+            # Explicitly start the host ADB daemon; emulator startup can race its initial connection.
+            adb start-server 2>&1 | tee "$EVIDENCE/adb-start-server.txt"
+            adb devices -l 2>&1 | tee "$EVIDENCE/adb-devices-before-install.txt"
+            adb wait-for-device
+            for attempt in $(seq 1 60); do
+              BOOTED="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r" || true)"
+              if [ "$BOOTED" = "1" ]; then break; fi
+              sleep 2
+            done
+            test "$(adb shell getprop sys.boot_completed | tr -d "\\r")" = "1"
             adb install -r "$APK" 2>&1 | tee "$EVIDENCE/install.txt"
             adb shell pm path com.wvdpocket | tee "$EVIDENCE/package-path.txt"
             adb shell cmd package resolve-activity --brief com.wvdpocket 2>&1 | tr -d '\r' | tee "$EVIDENCE/resolve-activity.txt"
