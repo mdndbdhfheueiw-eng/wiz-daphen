@@ -16,7 +16,7 @@ if "dev.rikka.shizuku:api:13.1.5" not in g:
     if not match:
         raise SystemExit("Could not locate app dependencies block")
     insert = match.end()
-    g = g[:insert] + '\\n    implementation "dev.rikka.shizuku:api:13.1.5"\\n    implementation "dev.rikka.shizuku:provider:13.1.5"\\n' + g[insert:]
+    g = g[:insert] + '\n    implementation "dev.rikka.shizuku:api:13.1.5"\n    implementation "dev.rikka.shizuku:provider:13.1.5"\n' + g[insert:]
 g = g.replace("versionCode 106", "versionCode 107").replace("versionName '0.106'", "versionName '0.107'")
 gradle.write_text(g)
 
@@ -44,7 +44,7 @@ tree.write(manifest, encoding="utf-8", xml_declaration=True)
 home = java / "PocketHomeActivity.java"
 s = home.read_text()
 anchor = '            addCard("GPT / Claude 免费账户通道", "通过手机官方应用或浏览器使用你自己的免费额度，不内置 API 密钥。", "打开 AI 协作通道", () -> launch(AssistantBridgeActivity.class));'
-replacement = anchor + '\\n            addCard("Shizuku 实机连接检查", "只读验证 Binder、授权和 Shell 身份；不会操作游戏。", "运行只读检查", () -> launch(ShizukuDiagnosticsActivity.class));'
+replacement = anchor + '\n            addCard("Shizuku 实机连接检查", "只读验证 Binder、授权和 Shell 身份；不会操作游戏。", "运行只读检查", () -> launch(ShizukuDiagnosticsActivity.class));'
 if "ShizukuDiagnosticsActivity.class" not in s:
     if anchor not in s:
         raise SystemExit("Could not find PocketHomeActivity insertion point")
