@@ -857,12 +857,12 @@ jobs:
         run: |
           mkdir -p artifacts
           cp _build_source/android-app/app/build/outputs/apk/debug/app-debug.apk artifacts/WVDPocket-debug-0.107.apk
-          sha256sum artifacts/WVDPocket-debug-0.104.apk | tee artifacts/WVDPocket-debug-0.104.apk.sha256
+          sha256sum artifacts/WVDPocket-debug-0.107.apk | tee artifacts/WVDPocket-debug-0.107.apk.sha256
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
           name: WVDPocket-debug-0.107
-          path: artifacts/WVDPocket-debug-0.106.apk*
+          path: artifacts/WVDPocket-debug-0.107.apk*
           retention-days: 30
       - name: Install and launch APK in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
