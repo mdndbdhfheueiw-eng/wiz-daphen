@@ -27,8 +27,8 @@ Source: `mobile-port/catalog/quest.json`, imported from the pinned upstream WVD 
 | `chest_auto` | 15 | automatic chest panel; button availability required |
 | `mark_auto` | 3 | automatic marker navigation panel; button availability required |
 | `leaveDung` | 5 | dungeon exit panel; applicability and result confirmation required |
-| `stair_*` family | 13 | floor-transition template family |
-| Other named/path targets | 11 | template or unsupported target until individually mapped |
+| `stair_*` family | 15 | floor-transition template family |
+| Other named/path targets | 9 | template or unsupported target until individually mapped |
 
 The remaining named/path targets include `Bharken`, `Bharken2`, `FFXI/stair_zone4`, `SSC/SSC_quit`, `LBC/LBC_quit`, `GHB/GHB_quit`, `DOW_quit`, and `DOS_quit`. They are not to be treated as screen coordinates or shell commands.
 
